@@ -14,23 +14,11 @@ from zoneinfo import ZoneInfo
 
 import yaml
 
+from aggrey.conversation.interpreter import ALL_STATIONS, Intent, PendingMeal
 from aggrey.domain.models import MealType
 from tests.conversation.sources import seed_stations
 
 CORPUS_PATH = Path(__file__).with_name("phrases.yaml")
-
-
-class Intent(StrEnum):
-    """Spec section 4. M6's interpreter defines its own type; this one is for the data."""
-
-    MENU = "menu"
-    HOURS = "hours"
-    OPEN_NOW = "open_now"
-    FOOD_LOOKUP = "food_lookup"
-    FOLLOW_UP = "follow_up"
-    HELP = "help"
-    CARRIER_KEYWORD = "carrier_keyword"
-    UNCLEAR = "unclear"
 
 
 class AnswersMeal(StrEnum):
@@ -47,8 +35,6 @@ class DateReading(StrEnum):
     CONFLICTING = "conflicting"
 
 
-ALL_STATIONS = "all"
-
 # Intents that take no date: the reply doesn't depend on a day.
 DATELESS = frozenset({Intent.HELP, Intent.CARRIER_KEYWORD, Intent.UNCLEAR})
 
@@ -56,13 +42,6 @@ _FIELDS = frozenset(
     {"id", "message", "at", "context", "intent", "meal", "answers_meal", "date"}
     | {"station", "keyword", "note"}
 )
-
-
-@dataclass(frozen=True, slots=True)
-class PendingMeal:
-    """The N-41 which-meal question, saved for `date` (spec section 8)."""
-
-    date: date
 
 
 @dataclass(frozen=True, slots=True)

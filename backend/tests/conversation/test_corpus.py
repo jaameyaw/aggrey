@@ -12,14 +12,13 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from aggrey.conversation.interpreter import ALL_STATIONS, Intent
 from aggrey.domain.dates import WEEKDAY_WORDS, ResolvedDate, UnrecognizedDate, resolve_date
 from aggrey.domain.models import MealType
 from aggrey.domain.text import words
 from tests.conversation.corpus import (
-    ALL_STATIONS,
     AnswersMeal,
     DateReading,
-    Intent,
     Phrase,
     load_corpus,
 )
