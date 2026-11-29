@@ -1,0 +1,485 @@
+# Aggrey phrase corpus (Intent and Logic Spec section 12).
+#
+# The spec table is the source. To change a row, change the spec first, then this
+# file, then the code (spec rule). tests/conversation/test_corpus.py checks that the
+# rows here match the spec table one to one.
+#
+# Each row says how Aggrey reads one message, with the clock pinned so every
+# expected value is concrete. Fields:
+#
+#   id            Row number in spec section 12.
+#   message       Exactly what the student texts.
+#   at            Local time in America/New_York. Defaults to `clock` below.
+#   context       A pending question saved before this message (spec section 8):
+#                   {pending: meal, date: <ISO date>} for the N-41 which-meal prompt.
+#                 Left out when nothing is pending.
+#   intent        menu | hours | open_now | food_lookup | follow_up | help |
+#                 carrier_keyword | unclear (spec section 4).
+#   meal          The meal the message itself names, after spelling variants and
+#                 "tonight" (spec 3.1, 3.2). null when it names none.
+#   answers_meal  Only when the meal comes from somewhere other than the words:
+#                   a meal value  chosen from the station or the time of day (spec 7.1)
+#                   ask           Aggrey asks which meal (N-41, or two meals named)
+#                   closed        no meals left today (N-41)
+#   date          The resolved date (ISO), or:
+#                   unsupported   a date phrase Aggrey can't answer (spec 3.2, N-13)
+#                   conflicting   phrases that point to different days (spec 3.2)
+#                 null when the intent takes no date (help, carrier_keyword, unclear).
+#   station       The station name exactly as in the data, or `all` for "show me
+#                 everything". null when no station is named.
+#   keyword       The food keyword in its matching form (spec 9.1). food_lookup only.
+#   note          The spec table's notes column, kept for the reader.
+
+clock: "2026-10-26T10:00"  # Monday, a weekday morning, between breakfast and lunch.
+timezone: America/New_York
+
+phrases:
+  - id: 1
+    message: "What's for dinner?"
+    intent: menu
+    meal: dinner
+    date: "2026-10-26"
+    note: README example
+
+  - id: 2
+    message: "Is the caf still open?"
+    intent: open_now
+    meal: null
+    date: "2026-10-26"
+    note: README example
+
+  - id: 3
+    message: "Do they have wings today?"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-26"
+    keyword: wing
+    note: README example
+
+  - id: 4
+    message: "What's for lunch tomorrow?"
+    intent: menu
+    meal: lunch
+    date: "2026-10-27"
+    note: README example
+
+  - id: 5
+    message: "What's for lunch today?"
+    intent: menu
+    meal: lunch
+    date: "2026-10-26"
+    note: PRD example
+
+  - id: 6
+    message: "whats for breakfast"
+    intent: menu
+    meal: breakfast
+    date: "2026-10-26"
+
+  - id: 7
+    message: "What's for brunch?"
+    intent: menu
+    meal: brunch
+    date: "2026-10-26"
+
+  - id: 8
+    message: "lunch?"
+    intent: menu
+    meal: lunch
+    date: "2026-10-26"
+    note: Meal word alone
+
+  - id: 9
+    message: "What's for supper tonight"
+    intent: menu
+    meal: dinner
+    date: "2026-10-26"
+
+  - id: 10
+    message: "What's for tonight?"
+    intent: menu
+    meal: dinner
+    date: "2026-10-26"
+    note: '"tonight" implies dinner'
+
+  - id: 11
+    message: "What's at the pizza station?"
+    intent: menu
+    meal: null
+    answers_meal: lunch
+    date: "2026-10-26"
+    station: Pizza
+    note: Direct station
+
+  - id: 12
+    message: "What's the special today?"
+    intent: menu
+    meal: null
+    answers_meal: lunch
+    date: "2026-10-26"
+    station: Special
+    note: Acceptance row 6
+
+  - id: 13
+    message: "What's on the grill for brunch?"
+    intent: menu
+    meal: brunch
+    date: "2026-10-26"
+    station: Grill / sandwich
+
+  - id: 14
+    message: "Show me everything for lunch"
+    intent: menu
+    meal: lunch
+    date: "2026-10-26"
+    station: all
+
+  - id: 15
+    message: "What's for Lite Lunch?"
+    intent: menu
+    meal: lite_lunch
+    date: "2026-10-26"
+    note: Menu unavailable
+
+  - id: 16
+    message: "What's for light lunch"
+    intent: menu
+    meal: lite_lunch
+    date: "2026-10-26"
+    note: Spelling variant
+
+  - id: 17
+    message: "What's on the menu today?"
+    intent: menu
+    meal: null
+    answers_meal: lunch
+    date: "2026-10-26"
+    note: Meal from the time of day (7.1, N-41); at 10:00 breakfast is over, so lunch
+
+  - id: 18
+    message: "What time is brunch?"
+    intent: hours
+    meal: brunch
+    date: "2026-10-26"
+
+  - id: 19
+    message: "When does lunch end?"
+    intent: hours
+    meal: lunch
+    date: "2026-10-26"
+    note: PRD user story
+
+  - id: 20
+    message: "What time is Lite Lunch?"
+    intent: hours
+    meal: lite_lunch
+    date: "2026-10-26"
+
+  - id: 21
+    message: "What time is dinner tomorrow"
+    intent: hours
+    meal: dinner
+    date: "2026-10-27"
+
+  - id: 22
+    message: "What are the hours today?"
+    intent: hours
+    meal: null
+    date: "2026-10-26"
+    note: All windows
+
+  - id: 23
+    message: "Is the caf open?"
+    intent: open_now
+    meal: null
+    date: "2026-10-26"
+
+  - id: 24
+    message: "When does the caf close?"
+    intent: open_now
+    meal: null
+    date: "2026-10-26"
+    note: No meal named
+
+  - id: 25
+    message: "Is lunch still going?"
+    intent: open_now
+    meal: lunch
+    date: "2026-10-26"
+
+  - id: 26
+    message: "Is the caf open tomorrow?"
+    intent: open_now
+    meal: null
+    date: "2026-10-27"
+    note: Answered as hours
+
+  - id: 27
+    message: "Do they have onion rings?"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-26"
+    keyword: onion ring
+
+  - id: 28
+    message: "Is there a beef patty at lunch?"
+    intent: food_lookup
+    meal: lunch
+    date: "2026-10-26"
+    keyword: beef patty
+
+  - id: 29
+    message: "do they have mac n cheese"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-26"
+    keyword: mac and cheese
+    note: Synonym
+
+  - id: 30
+    message: "Is there pizza at lunch?"
+    intent: food_lookup
+    meal: lunch
+    date: "2026-10-26"
+    keyword: pizza
+    note: Food lookup wins over station
+
+  - id: 31
+    message: "any chicken tomorrow?"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-27"
+    keyword: chicken
+
+  - id: 32
+    message: "Pizza"
+    intent: menu
+    meal: null
+    answers_meal: lunch
+    date: "2026-10-26"
+    station: Pizza
+    note: Station alone; no context needed (7.5, N-42)
+
+  - id: 33
+    message: "I don't know"
+    intent: unclear
+    meal: null
+    date: null
+    note: Asked after a lunch menu; no pending question since N-42
+
+  - id: 34
+    message: "everything"
+    intent: unclear
+    meal: null
+    date: null
+    note: No pending question; no meal word and no context (N-42)
+
+  - id: 35
+    message: "grill"
+    intent: menu
+    meal: null
+    answers_meal: lunch
+    date: "2026-10-26"
+    station: Grill / sandwich
+    note: No pending question; lunch on a weekday, brunch on a weekend (7.5)
+
+  - id: 36
+    message: "What's for lunch Friday?"
+    intent: menu
+    meal: lunch
+    date: "2026-10-30"
+    note: Next Friday, today if Friday (N-13)
+
+  - id: 37
+    message: "What's for dinner 11/25?"
+    intent: menu
+    meal: dinner
+    date: unsupported
+    note: Ask to rephrase (N-13)
+
+  - id: 38
+    message: "What was for lunch yesterday"
+    intent: menu
+    meal: lunch
+    date: unsupported
+    note: Ask to rephrase
+
+  - id: 39
+    message: "lunch or dinner?"
+    intent: menu
+    meal: null
+    answers_meal: ask
+    date: "2026-10-26"
+    note: Two meals named
+
+  - id: 40
+    message: "asdfgh"
+    intent: unclear
+    meal: null
+    date: null
+
+  - id: 41
+    message: "hi"
+    intent: help
+    meal: null
+    date: null
+    note: Greeting
+
+  - id: 42
+    message: "help"
+    intent: carrier_keyword
+    meal: null
+    date: null
+    note: Sendblue replies; Aggrey sends nothing (N-11)
+
+  - id: 43
+    message: "STOP"
+    intent: carrier_keyword
+    meal: null
+    date: null
+    note: Sendblue replies; Aggrey sends nothing (N-11)
+
+  - id: 44
+    message: "Do they have veggies?"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-26"
+    keyword: veggie
+    note: '"ie" form (9.1)'
+
+  - id: 45
+    message: "any sausages for breakfast"
+    intent: food_lookup
+    meal: breakfast
+    date: "2026-10-26"
+    keyword: sausage
+    note: Plain "s" rule (9.1)
+
+  - id: 46
+    message: "Do they have burgers?"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-26"
+    keyword: burger
+    note: Beef Patty, Turkey Patty, Veggie Burger; not the bun (9.3)
+
+  - id: 47
+    message: "Do they have fries?"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-26"
+    keyword: fry
+    note: French Fries only, not Stir Fry (9.3)
+
+  - id: 48
+    message: "Do they have sandwiches?"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-26"
+    keyword: sandwich
+    note: No item match, so the Grill / sandwich menu (7.4 step 7)
+
+  - id: 49
+    message: "Do they have anything?"
+    intent: unclear
+    meal: null
+    date: null
+    note: Nothing left after filler words, no meal word (section 5)
+
+  - id: 50
+    message: "May I see the dinner menu?"
+    intent: menu
+    meal: dinner
+    date: "2026-10-26"
+    note: '"may" with no number is not a date (3.2)'
+
+  - id: 51
+    message: "What's for dinner 11-25?"
+    intent: menu
+    meal: dinner
+    date: unsupported
+    note: Ask to rephrase (3.2)
+
+  - id: 52
+    message: "What's at the turntable?"
+    intent: menu
+    meal: null
+    answers_meal: dinner
+    date: "2026-10-26"
+    station: Dinner / turntable
+    note: Meal chosen from the station (7.1)
+
+  - id: 53
+    message: "When does the caf close?"
+    at: "2026-10-26T15:30"
+    intent: open_now
+    meal: null
+    date: "2026-10-26"
+    note: '"Nothing is being served right now. Dinner is 5:00 to 8:00 PM." (7.3)'
+
+  - id: 54
+    message: "lunch today or tomorrow?"
+    intent: menu
+    meal: lunch
+    date: conflicting
+    note: Two different dates; ask to rephrase (3.2)
+
+  - id: 55
+    message: "dinner thurs"
+    intent: menu
+    meal: dinner
+    date: "2026-10-29"
+    note: Weekday abbreviation; next Thursday, today if Thursday (3.2)
+
+  - id: 56
+    message: "What's on the menu today?"
+    at: "2026-10-26T14:30"
+    intent: menu
+    meal: null
+    answers_meal: dinner
+    date: "2026-10-26"
+    note: Lite Lunch skipped; Lite Lunch note, then dinner (7.1, N-41)
+
+  - id: 57
+    message: "What's on the menu today?"
+    at: "2026-10-26T20:30"
+    intent: menu
+    meal: null
+    answers_meal: closed
+    date: "2026-10-26"
+    note: Cafeteria closed for the rest of today (7.1, N-41)
+
+  - id: 58
+    message: "What's on the menu tomorrow?"
+    at: "2026-10-25T10:00"
+    intent: menu
+    meal: null
+    answers_meal: ask
+    date: "2026-10-26"
+    note: Sunday; asks breakfast, lunch, or dinner (7.1, N-41)
+
+  - id: 59
+    message: "What's on the menu tomorrow?"
+    at: "2026-10-30T10:00"
+    intent: menu
+    meal: null
+    answers_meal: ask
+    date: "2026-10-31"
+    note: Friday; asks brunch or dinner (7.1, N-41)
+
+  - id: 60
+    message: "dinner"
+    context: {pending: meal, date: "2026-10-27"}
+    intent: follow_up
+    meal: dinner
+    date: "2026-10-27"
+    note: After the which-meal question; uses the saved date (7.5)
+
+  - id: 61
+    message: "Do they have onion rings today?"
+    at: "2026-10-26T15:30"
+    intent: food_lookup
+    meal: null
+    date: "2026-10-26"
+    keyword: onion ring
+    note: Found at lunch, which is over (7.4 step 6, N-44)

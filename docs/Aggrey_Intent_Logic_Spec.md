@@ -533,7 +533,7 @@ N-40 (sign-off) was answered on 2026-10-24 and N-41 (menu question with no meal)
 
 ## 12. Phrase corpus
 
-Expected readings for the test suite. When the conversation tests are added, this table becomes `backend/tests/conversation/phrases.yaml`. Rows marked with an open item will change when it is answered. "Today" means no date phrase was given.
+Expected readings for the test suite. The test copy is `backend/tests/conversation/phrases.yaml` (added 2026-11-29). It pins a clock (Monday 2026-10-26, 10:00 AM) so every date and time-of-day meal is a concrete value, and a test fails if it stops matching this table. Rows marked with an open item will change when it is answered. "Today" means no date phrase was given.
 
 | # | Message | Intent | Meal | Date | Station | Food keyword | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
