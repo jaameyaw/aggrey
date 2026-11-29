@@ -1,9 +1,28 @@
-"""The `mvp_v1_3` hours and holiday rows from db/seed.sql, for domain tests."""
+"""The `mvp_v1_3` rows from db/seed.sql, for domain and conversation tests.
 
+Hours and holidays are written out by hand; menus are read from the seed file itself.
+"""
+
+import re
 from datetime import date, time
+from pathlib import Path
 
 from aggrey.adapters.fake import FakeRepository
-from aggrey.domain.models import HolidayPeriod, MealType, ScheduleType, ServiceHours
+from aggrey.domain.models import (
+    HolidayPeriod,
+    MealType,
+    MenuItem,
+    MenuScope,
+    ScheduleType,
+    ServiceHours,
+)
+
+SEED_SQL = Path(__file__).resolve().parents[3] / "db" / "seed.sql"
+# A menus row: (menu_scope, day_of_week, meal_type, station, food_item, display_order).
+_MENU_ROW = re.compile(
+    r"^\s*\('(weekly|holiday_sample)', (\d+|NULL), '([a-z_]+)', '([^']+)', '([^']+)', (\d+)\)",
+    re.MULTILINE,
+)
 
 W, E, H, B = ScheduleType.WEEKDAY, ScheduleType.WEEKEND, ScheduleType.HOLIDAY, ScheduleType.BREAK
 
@@ -57,3 +76,31 @@ def windows(schedule: ScheduleType) -> list[ServiceHours]:
 
 def repository() -> FakeRepository:
     return FakeRepository(hours=HOURS, holidays=HOLIDAYS, metadata={"timezone": "America/New_York"})
+
+
+def _menus() -> list[MenuItem]:
+    rows = _MENU_ROW.findall(SEED_SQL.read_text(encoding="utf-8"))
+    return [
+        MenuItem(
+            MenuScope(scope),
+            None if day == "NULL" else int(day),
+            MealType(meal),
+            station,
+            food,
+            int(order),
+        )
+        for scope, day, meal, station, food, order in rows
+    ]
+
+
+MENUS = _menus()
+
+
+def full_repository() -> FakeRepository:
+    """Every mvp_v1_3 row: menus, hours, and holidays."""
+    return FakeRepository(
+        menus=MENUS,
+        hours=HOURS,
+        holidays=HOLIDAYS,
+        metadata={"timezone": "America/New_York"},
+    )
