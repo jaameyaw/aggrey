@@ -60,6 +60,9 @@ class Reading:
     station: str | None = None
     # The student's food words with filler removed. food_lookup only.
     keyword: str | None = None
+    # "when" or "what time" is in the message. open_now then answers with times,
+    # not yes or no (spec 7.3).
+    asks_when: bool = False
 
     @property
     def meal(self) -> MealType | None:
@@ -93,10 +96,11 @@ def interpret(
         meals = (MealType.DINNER,)
 
     # Rules 6 to 9.
-    if _has_any(words, v.OPEN_NOW_TRIGGERS) and not (meals and _has_any(words, v.WHEN_WORDS)):
-        return Reading(Intent.OPEN_NOW, meals, day)
+    asks_when = _has_any(words, v.WHEN_WORDS)
+    if _has_any(words, v.OPEN_NOW_TRIGGERS) and not (meals and asks_when):
+        return Reading(Intent.OPEN_NOW, meals, day, asks_when=asks_when)
     if _has_any(words, v.HOURS_TRIGGERS):
-        return Reading(Intent.HOURS, meals, day)
+        return Reading(Intent.HOURS, meals, day, asks_when=asks_when)
     if _is_food_question(words):
         used = frozenset(i for span, _ in meal_matches for i in span)
         keyword = _keyword(words, used)
