@@ -2,7 +2,7 @@
 
 **Status:** M0 (repository foundation) done on 2026-10-24, except the GitHub settings in step 8 (step 1 done later the same day; see N-31). M1 (database schema on Supabase) done on 2026-10-25. M2 (data import from the workbook) done on 2026-10-27. M3 (backend skeleton) done on 2026-10-24. M4 (date and schedule rules) done on 2026-10-27. M5 (dining data services) done on 2026-10-30. No conversation logic or deployments exist yet. `db/schema.sql` and `db/seed.sql` were added on 2026-10-24.
 **Created:** October 24, 2026
-**Last updated:** November 15, 2026 (N-20 answered: a pending question lasts 10 minutes; N-21 answered: 5 messages per minute per sender). Earlier, November 14, 2026 (N-22 answered: first message from a new number). Earlier, October 30, 2026 (M5 done; N-41 answered: menu question with no meal; N-42 answered: no station question for lunch or brunch; N-43 answered: override hours treated as confirmed; N-44 answered: food lookup for a finished meal). Earlier, October 27, 2026 (M4 done; N-13 follow-up on weekday words and conflicting dates). Earlier the same day, M1 and M2 marked done. Earlier, October 24, 2026 (answers to N-03, N-12, N-13, N-14, N-15, N-16, N-17, N-19; holiday dinner sample added as dataset `mvp_v1_3`; new module MS and its draft spec; new questions N-40 to N-44; Intent and Logic Spec approved, N-40)
+**Last updated:** November 29, 2026 (N-18 answered: reply templates approved in `Aggrey_Reply_Templates.md`). Earlier, November 15, 2026 (N-20 answered: a pending question lasts 10 minutes; N-21 answered: 5 messages per minute per sender). Earlier, November 14, 2026 (N-22 answered: first message from a new number). Earlier, October 30, 2026 (M5 done; N-41 answered: menu question with no meal; N-42 answered: no station question for lunch or brunch; N-43 answered: override hours treated as confirmed; N-44 answered: food lookup for a finished meal). Earlier, October 27, 2026 (M4 done; N-13 follow-up on weekday words and conflicting dates). Earlier the same day, M1 and M2 marked done. Earlier, October 24, 2026 (answers to N-03, N-12, N-13, N-14, N-15, N-16, N-17, N-19; holiday dinner sample added as dataset `mvp_v1_3`; new module MS and its draft spec; new questions N-40 to N-44; Intent and Logic Spec approved, N-40)
 **Applies to:** the MVP defined in `Aggrey_MVP_PRD.md`, `Aggrey_Technical_Architecture.md`, and `Aggrey_MVP_Database_Schema.md`.
 
 This roadmap breaks the MVP into modules. Each module lists its goal, dependencies, the inputs required from the project owner, step-by-step work, deliverables, and a definition of done. It adds no product features beyond the PRD.
@@ -60,7 +60,7 @@ Where an option is labeled "suggested," it is a proposal for you to accept or re
 | N-15 | **"Is the caf open?"** The `hours` table stores *meal serving windows*, not building hours (schema section 20). Approve the reply meaning: "Lunch is being served until 2:00 PM" or "No meal is being served right now. Dinner starts at 5:00 PM." **Answer (2026-10-24):** it depends on the time asked. During a serving window: "Yes, lunch is being served until 2:00 PM." Outside every window, for example at 9:00 PM: "No, the caf is closed." **Follow-up answered (2026-10-24):** between meals and before the first meal, the reply also gives the next meal's start time, for example "No, the caf is closed right now. Lunch starts at 11:00 AM." After the last meal it only says the caf is closed. | M5, M6 |
 | N-16 | **Holiday and break dinner.** The PRD allows a labeled weekday-dinner fallback. The schema doc says to prefer "verified holiday dinner menu is unavailable." Choose one: (a) show the weekday dinner menu clearly labeled as unconfirmed, or (b) give dinner hours only and say the menu is unavailable. **Answer (2026-10-24):** neither. Copy Saturday dinner into the data as the holiday and break dinner, labeled as a sample menu like holiday brunch. Applied as dataset `mvp_v1_3`: four `holiday_sample` dinner rows, the schema check now allows `holiday_sample` dinner, and the metadata key `holiday_dinner_fallback` is replaced by `holiday_dinner_source = saturday_sample`. Replace the rows if a real holiday dinner menu arrives (N-26). | M5, M6 |
 | N-17 | **Food matching.** "Do they have wings today?" matches nothing in the current data. Approve the matching rules: case-insensitive partial match, basic plurals ("wing" vs "wings"), and "&" vs "and". Should there be a synonym list (for example "mac" matches "Mac & Cheese")? If yes, who maintains it? **Answer (2026-10-24):** Food matching rules and any synonym list are defined in the Intent and Logic Specification (module MS) and approved with it (N-40). Code must not add matching rules or synonyms that are not in the approved spec. | MS, M5, M6 |
-| N-18 | **Reply copy and tone.** Approve the reply templates produced in M6 (wording, emojis yes or no, 12-hour time format, and how stations are shown). | M6 |
+| N-18 | **Reply copy and tone.** Approve the reply templates produced in M6 (wording, emojis yes or no, 12-hour time format, and how stations are shown). **Answer (2026-11-24, 2026-11-29):** approved as written in `Aggrey_Reply_Templates.md`. A reply about today names no day; menu and food-lookup replies give a serving time only when it matters; menu lead-ins are conversational ("Right now dinner has ..."). No emojis; short, plain tone; "5:00 to 8:00 PM"; one line per station, alphabetical; "the caf"; holiday names given as the reason ("It's the Thanksgiving Holiday schedule, so ..."). Spec sections 7 and 10 updated. | M6 |
 | N-19 | **Long replies.** "Show everything" for weekday lunch is about 20+ items. After checking Sendblue's message length limits, should a long reply be one message or split into several? **Answer (2026-10-24):** Avoid long unrequested replies. A generic "What's for lunch?" asks which station. If the student does not know, Aggrey gives the lunch menu by station. Replies that list several stations are grouped by station. If a reply exceeds Sendblue's length limit (M7 step 1), split it only between stations, never inside one station. **Follow-up answered (2026-10-24):** "I don't know" gets a one-line explanation of the stations, then the lunch menu grouped by station. The PRD is updated to match. **Changed (2026-10-30, N-42):** there is no station question. A generic lunch or brunch question shows every station, grouped, after a one-line station intro. The split rule above still applies. | M6, M7 |
 | N-20 | **Follow-up memory.** How long should Aggrey remember a pending question? Since N-42 the only one is the "which meal" question for another date (N-41). Suggested: 10 minutes. **Answer (2026-11-15):** 10 minutes, as suggested. Spec section 8 updated. | M6 |
 | N-21 | **Per-sender rate limit.** Should Aggrey limit how many messages one number can send per minute? Suggested: yes, with a short "slow down" reply. Approve the number. **Answer (2026-11-15):** yes, 5 messages per number in any 60 seconds. The 6th message gets one short "slow down" reply; after that, Aggrey ignores that number until it is back under 5 in the last 60 seconds, with no repeated warnings. Every message received counts, including ignored ones, so a looping bot stays blocked. Kept in memory for the single-instance pilot, like the other per-sender state (architecture section 7). The "slow down" wording is part of N-18. | M7 |
@@ -267,7 +267,7 @@ The database developer works on the `database/supabase` branch (N-39).
 **Goal:** one approved document that says exactly what Aggrey understands and how it answers. Aggrey is rule-based, so the rules must be written down before they are coded. Without this document, each developer would decide behavior in code, and the tests would have nothing to check against.
 **Depends on:** nothing (documents only). Start now, in parallel with M0–M3.
 **Status:** `docs/Aggrey_Intent_Logic_Spec.md` approved 2026-10-24 (N-40). The open items below are still pending.
-**Needs from you:** N-11, N-18. N-12, N-13, N-14, N-15, N-16, N-17, N-19, N-20, N-21, N-22, N-40, N-41, N-42, N-43, and N-44 are answered.
+**Needs from you:** N-11. N-12, N-13, N-14, N-15, N-16, N-17, N-18, N-19, N-20, N-21, N-22, N-40, N-41, N-42, N-43, and N-44 are answered.
 
 **Steps**
 
@@ -453,7 +453,7 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
 
 **Goal:** understand a student's message, keep short follow-up context, and produce a short, accurate reply string.
 **Depends on:** M5.
-**Needs from you:** N-11, N-18, N-40 (approved spec from MS). N-12, N-13, N-14, N-16, N-17, N-19, N-20, and N-22 are answered, with follow-ups tracked in the spec.
+**Needs from you:** N-11. N-40 (approved spec from MS) and N-18 (reply templates, `Aggrey_Reply_Templates.md`) are approved. N-12, N-13, N-14, N-16, N-17, N-19, N-20, and N-22 are answered, with follow-ups tracked in the spec.
 
 **Steps**
 
@@ -469,10 +469,11 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
    - A generic weekday lunch or weekend brunch question shows every station, grouped by station, after one line that says how many stations there are. Station names come from the data. No station question.
    - A direct station question ("What's at the pizza station?", or "Pizza" on its own) returns only that station.
 4. **Context store:** keyed by sender, holding the pending date and awaiting-meal flag (N-41; there is no station question since N-42). Expires after 10 minutes (N-20). In memory and bounded in size for the single-instance pilot (architecture section 7). Put it behind an interface so a durable store can replace it later.
-5. **Response formatter:** turn M5 results into the approved templates (N-18). Rules:
-   - Always state the day being described ("Today (Wed)…", "Tomorrow…").
+5. **Response formatter:** turn M5 results into the approved templates in `Aggrey_Reply_Templates.md` (N-18). Rules:
+   - Name the day only when it isn't today, using the student's word ("tomorrow," "Friday"); a reply about today names no day (N-18, 2026-11-24).
    - Label sample menus in plain words. Override hours carry no provisional label (N-43).
-   - Use 12-hour times unless N-18 says otherwise.
+   - Use 12-hour times with minutes ("5:00 to 8:00 PM", N-18).
+   - Give a serving time only when it matters to the question (N-18).
    - If the asked-about meal is already over today, say so and give the next meal and its serving time (N-14). Do not show the finished meal's menu.
    - Group multi-station replies by station. If a reply exceeds Sendblue's length limit, split it only between stations (N-19).
 6. **Unclear or unsupported messages:** reply with 2–3 example questions. Never guess.
@@ -599,7 +600,7 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
 
 ## 6. Acceptance test matrix
 
-Expected results come from dataset `mvp_v1_3`. Dates are real 2026–2027 dates, so tests can pin the clock. Wording is the meaning, not the final copy (N-18).
+Expected results come from dataset `mvp_v1_3`. Dates are real 2026–2027 dates, so tests can pin the clock. Wording is the meaning; the exact copy is in `Aggrey_Reply_Templates.md` (N-18).
 
 | # | Date (day) and time | Message | Expected meaning |
 | --- | --- | --- | --- |
@@ -638,7 +639,7 @@ Expected results come from dataset `mvp_v1_3`. Dates are real 2026–2027 dates,
 | 32 | 2026-10-26 (Mon) 22:00 ET (2026-10-27 02:00 UTC) | What's for lunch tomorrow? | Tuesday lunch, every station grouped, after the station intro line (N-42). "Today" and "tomorrow" come from `America/New_York`, not UTC (N-12). |
 | 33 | 2026-10-26 (Mon) 08:00 | What's for dinner? | No date given, so Monday dinner (today in `America/New_York`, N-12). |
 | 34 | 2026-11-25 (Wed, Thanksgiving break) | What's for brunch? | Holiday sample brunch (`menu_scope = 'holiday_sample'`), labeled provisional. Never Saturday's `weekly` rows (Section 2, item 7). |
-| 36 | 2026-10-26 (Mon) 08:00 | What's on the menu today? | Monday breakfast, all **9** items, with its serving time (N-41). |
+| 36 | 2026-10-26 (Mon) 08:00 | What's on the menu today? | Monday breakfast, all **9** items, no serving time (N-41; times only when they matter, N-18). |
 | 37 | 2026-10-26 (Mon) 14:30 | What's on the menu today? | Lite Lunch is being served until 3:00 PM and most lunch food is usually finished; then Monday dinner, 5:00 to 8:00 PM (N-41). |
 | 38 | 2026-10-26 (Mon) 20:30 | What's on the menu today? | The cafeteria is closed for the rest of today. No menu, nothing about tomorrow (N-41). |
 | 39 | 2026-10-25 (Sun) | What's on the menu tomorrow? | Asks which meal: breakfast, lunch, or dinner (tomorrow is a weekday; Lite Lunch not listed). Replying "dinner" gives Monday dinner (N-41). |
