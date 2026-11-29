@@ -307,7 +307,7 @@ The finished-meal rule only applies when the date is today. "What's for lunch to
 | --- | --- | --- |
 | No meal named, date is today | The next meal (6.4): the meal being served now, otherwise the first meal that starts later today. Then reply as if that meal had been named, so weekday lunch shows every station (N-42). | **Decided (N-41)** |
 | No meal named, today, the next meal is Lite Lunch | Skip Lite Lunch: say Lite Lunch is being served until its end time, with the Lite Lunch note (6.4), then show dinner's menu with its serving time. | **Decided (N-41)** |
-| No meal named, today, no more meals today | A short, natural reply that the cafeteria is closed for the rest of today, for example "The cafeteria's closed for the rest of today." No menu and nothing about tomorrow (same as the N-14 rule). Final wording per N-18. | **Decided (N-41)** |
+| No meal named, today, no more meals today | A short, natural reply that the cafeteria is closed for the rest of today, "The caf's closed for the rest of today." (wording per `Aggrey_Reply_Templates.md`, N-18). No menu and nothing about tomorrow (same as the N-14 rule). | **Decided (N-41)** |
 | No meal named, any other date ("tomorrow," "Friday") | Resolve the date (6.1) and its schedule (6.2), then ask which meal, listing only that day's meals that have a menu: weekday "breakfast, lunch, or dinner" (Lite Lunch is left out because it has no menu); weekend, holiday, or break "brunch or dinner". Save a pending meal question (section 8). | **Decided (N-41)** |
 | "tonight" with no meal | Dinner | **Decided (N-40)** |
 | Meal not served on that schedule | Section 6.3 | **Decided** as marked there |
@@ -325,7 +325,7 @@ The finished-meal rule only applies when the date is today. "What's for lunch to
 
 **Station intro line — Decided (N-42, 2026-10-30):** a weekday lunch or brunch reply that lists every station opens with one line built from the data that says how many stations there are, for example "Lunch has 5 stations today:". Many students don't know the cafeteria has stations, so the reply shows them instead of asking. Station names and the count come from that day's menu rows, never a fixed list. Long replies are split only between stations (N-19).
 
-**Decided (N-40):** menu replies for a meal that is not over include its serving time, for example "Dinner today (Mon), 5:00 to 8:00 PM: ...".
+**Decided (N-18, 2026-11-24), replaces the N-40 rule:** menu and food-lookup replies do not include serving times, for example "At dinner, they have ...". A time is given only when it matters to the question: hours and open-now replies (7.2, 7.3), a finished meal pointing to the next one (6.4), Lite Lunch, which has no menu (6.7), and the no-meal reply that skips Lite Lunch to dinner (N-41, above).
 
 ### 7.2 `hours`
 
@@ -372,9 +372,9 @@ The `hours` table stores serving windows, not building hours (schema doc section
 | 4. Match | Section 9 | **Decided** that rules live here (N-17); rules themselves **Decided (N-40)** |
 | 5. Found | List every match as meal, station, and item, grouped by meal then station | **Decided** (PRD FR-8) |
 | 6. Found, but that meal is over today | Report the match and say the meal is over for today, for example "Onion Rings were at lunch (Grill / sandwich), but lunch is over for today." Only applies when the date is today. | **Decided (N-44)** |
-| 7. Not found | If the keyword is exactly a station alias (3.3) and that station is on a searched meal's menu, give that station's menu. Example: no item name contains "sandwich," so "Do they have sandwiches?" gives the Grill / sandwich menu. Otherwise: "I don't see \<keyword\> on the menu for \<day\>." Never "not served" and never "they don't have it." | Wording **Decided** (schema doc section 13); station fallback **Decided (N-40)** |
+| 7. Not found | If the keyword is exactly a station alias (3.3) and that station is on a searched meal's menu, give that station's menu. Example: no item name contains "sandwich," so "Do they have sandwiches?" gives the Grill / sandwich menu. Otherwise: "No \<keyword\> on the menu I have[ for \<day\>]." (wording per `Aggrey_Reply_Templates.md`, N-18). Never "not served" and never "they don't have it." | Wording **Decided** (schema doc section 13); station fallback **Decided (N-40)** |
 
-Example (Monday): "Do they have onion rings?" gives Onion Rings at lunch, Grill / sandwich. "Do they have wings today?" gives: I don't see wings on today's menu.
+Example (Monday): "Do they have onion rings?" gives Onion Rings at lunch, Grill / sandwich. "Do they have wings today?" gives: No wings on the menu I have.
 
 ### 7.5 `follow_up`
 
@@ -388,7 +388,7 @@ Used only when a context is pending (section 8).
 
 ### 7.6 `help` and greetings
 
-**Decided (N-40).** Reply with one line about what Aggrey does and 2–3 example questions taken from the phrase corpus, for example "What's for dinner?", "Is the caf open?", "Do they have wings today?".
+**Decided (N-40).** Reply with one line about what Aggrey does and 2–3 example questions taken from the phrase corpus, for example "What's for dinner?", "Is the caf open?", "Do they have pizza today?". Exact wording in `Aggrey_Reply_Templates.md` (C2, N-18). The examples must name food that is in the data.
 
 **First message from a new number — Decided (N-22, 2026-11-14).** The first time a number texts Aggrey, Aggrey sends this intro as its own text, word for word:
 
@@ -511,27 +511,23 @@ Checked against all 223 menu rows of `mvp_v1_2` on 2026-10-24. The four holiday 
 
 | Rule | Status |
 | --- | --- |
-| Always name the day being described, for example "Today (Mon)" or "Tomorrow (Tue)." On an override date, also name it ("Thanksgiving Holiday, break schedule"). | **Decided** (roadmap M6 step 5) |
-| 12-hour times ("5:00 PM"). | **Decided** unless N-18 changes it |
+| Name the day only when it isn't today: a reply about today names no day; another day uses the student's word ("tomorrow," "Friday"), never a weekday tag or date. On an override date, give the override name as the reason when it changes the answer ("It's the Thanksgiving Holiday schedule, so ..."). Wording in `Aggrey_Reply_Templates.md` (S4, S11). | **Decided (N-18, 2026-11-24)**, replaces "always name the day" (roadmap M6 step 5) |
+| 12-hour times with minutes always shown: "5:00 to 8:00 PM", or "11:00 AM to 2:00 PM" when AM and PM differ. | **Decided (N-18, 2026-11-29)**, template S3 |
 | Sample menus are labeled in plain words ("sample menu"). Hours carry no "not yet confirmed" label (N-43). | **Decided** (PRD 3, N-43) |
 | Missing food is "not on the menu I have," never "not served." | **Decided** (schema doc section 13) |
 | Multi-station replies are grouped by station. If a reply is longer than Sendblue's limit (roadmap M7 step 1), split it between stations, never inside a station. | **Decided** (N-19) |
-| Station order: the data has no station-order column, so stations are listed alphabetically, as the schema doc's queries do. This puts "Grill / sandwich" before "Main hot-food." A different order would need a schema change. | **Decided (N-40)** as the default; N-18 may still change it |
+| Station order: the data has no station-order column, so stations are listed alphabetically, as the schema doc's queries do. This puts "Grill / sandwich" before "Main hot-food." A different order would need a schema change. | **Decided (N-40)**, confirmed by N-18 (2026-11-29), template S7 |
 | Items within a station follow `display_order`. | **Decided** (schema doc section 10) |
-| Emojis, exact wording, and tone. | **Open (N-18)** |
+| No emojis. Short, friendly, plain tone with no exclamation marks. The cafeteria is "the caf". Multi-station replies use one line per station; a meal with one station shows no station name. Exact wording of every reply is in `Aggrey_Reply_Templates.md`. | **Decided (N-18, 2026-11-29)**, templates S1, S2, S5, S6, S8 |
 | Message text and phone numbers are never written to logs. | **Decided** (architecture section 8) |
 
 ---
 
 ## 11. Open items
 
-Items this spec waits on. Each is in roadmap Section 1.
+None. Every roadmap question this spec waited on is answered. A new question goes in roadmap Section 1 and is listed here until it is answered.
 
-| ID | Topic | Where it applies here |
-| --- | --- | --- |
-| N-18 | Reply wording, emojis, station order | 10 |
-
-N-40 (sign-off) was answered on 2026-10-24 and N-41 (menu question with no meal) N-42 (no station question), N-43 (override hours treated as confirmed), and N-44 (food lookup for a finished meal) on 2026-10-30, N-22 (first message from a new number) on 2026-11-14, N-20 (how long a pending question lasts) on 2026-11-15, and N-11 (STOP and HELP) on 2026-11-20; see section 14.
+N-40 (sign-off) was answered on 2026-10-24 and N-41 (menu question with no meal) N-42 (no station question), N-43 (override hours treated as confirmed), and N-44 (food lookup for a finished meal) on 2026-10-30, N-22 (first message from a new number) on 2026-11-14, N-20 (how long a pending question lasts) on 2026-11-15, N-11 (STOP and HELP) on 2026-11-20, and N-18 (reply wording) on 2026-11-29; see section 14.
 
 ---
 
@@ -669,3 +665,5 @@ Section 9.4 decisions: "burger"/"hamburger" match the patties and Veggie Burger,
 **Amendment, November 15, 2026** (project owner, N-20): a pending context lasts 10 minutes. After that, the next message is read as a new message. Section 8 updated; acceptance row 44 covers it.
 
 **Amendment, November 20, 2026** (project owner, N-11): Sendblue handles STOP and HELP. Aggrey sends nothing to the section 3.5 carrier keywords, and the intent `opt_out` is renamed `carrier_keyword` because it now covers HELP too. Other help phrases still get the 7.6 reply. Sections 3.5, 4 (with its order table), 7.8, 11, and 12 updated; corpus rows 42 and 43 changed.
+
+**Amendment, November 29, 2026** (project owner, N-18): reply wording approved in `Aggrey_Reply_Templates.md`. A reply about today names no day; menu and food-lookup replies leave out serving times unless the time matters; no emojis; 12-hour times with minutes; one line per station; "the caf". Not-found food lookups read "No \<keyword\> on the menu I have." The help examples name food that is in the data. Sections 6, 7.1, 7.4, 7.6, 10, and 11 updated.
