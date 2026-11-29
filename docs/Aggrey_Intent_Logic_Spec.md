@@ -429,6 +429,7 @@ Rules:
 
 - **Decided (N-20, 2026-11-15):** a context lasts 10 minutes from `created_at`. A message that arrives more than 10 minutes later ignores it and is read as a new message. Example: after "What's on the menu tomorrow?" on Sunday, "dinner" within 10 minutes gives Monday dinner; "dinner" 11 minutes later gives today's (Sunday) dinner.
 - A sender has at most one context. A new prompt replaces the old one. **Decided (N-40).**
+- The store holds at most 10,000 senders. When it is full, the oldest context is dropped, after expired ones are cleared; that student's next message is read as new. **Decided** (owner, 2026-11-29).
 - The context is cleared after a `follow_up` is answered or when the next message is read as a new message. **Decided (N-40).**
 - "Short answer to a pending context" (section 5, rule 4) means the whole message is a meal word, optionally with "the," "please," or "pls." **Decided (N-40)**, narrowed by N-42 when the station question was withdrawn.
 
@@ -667,3 +668,5 @@ Section 9.4 decisions: "burger"/"hamburger" match the patties and Veggie Burger,
 **Amendment, November 20, 2026** (project owner, N-11): Sendblue handles STOP and HELP. Aggrey sends nothing to the section 3.5 carrier keywords, and the intent `opt_out` is renamed `carrier_keyword` because it now covers HELP too. Other help phrases still get the 7.6 reply. Sections 3.5, 4 (with its order table), 7.8, 11, and 12 updated; corpus rows 42 and 43 changed.
 
 **Amendment, November 29, 2026** (project owner, N-18): reply wording approved in `Aggrey_Reply_Templates.md`. A reply about today names no day; menu and food-lookup replies leave out serving times unless the time matters; no emojis; 12-hour times with minutes; one line per station; "the caf". Not-found food lookups read "No \<keyword\> on the menu I have." The help examples name food that is in the data. Sections 6, 7.1, 7.4, 7.6, 10, and 11 updated.
+
+**Amendment, November 29, 2026** (project owner, during M6 step 3): the context store holds at most 10,000 senders; when full, the oldest context is dropped after expired ones are cleared. Section 8 updated.
