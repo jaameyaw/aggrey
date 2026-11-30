@@ -71,19 +71,19 @@ If the reply is longer than Sendblue's limit (M7 step 1), it is split only betwe
 | Later | At \<meal\> \<day\>, the \<station\> station has \<item\>, \<item\>, and \<item\>. | Mon 10:00 AM: At lunch, the pizza station has Cheese Pizza, Pepperoni Pizza, Roasted Vegetable Pizza, and Margherita Pizza. |
 | Later, another day | Same | Sun, "...tomorrow?": At lunch tomorrow, the pizza station has Cheese Pizza, Pepperoni Pizza, Roasted Vegetable Pizza, and Margherita Pizza. |
 
-### M4. Holiday or break sample menu (6.5, 6.6, S11)
+### M4. Holiday or break menu (6.5, 6.6, S11)
 
-Template: the override reason, then M1 or M2.
+Template: the override reason as its own sentence, then M1 or M2. No sample label (owner, 2026-11-29).
 ```
-It's the <name> schedule, so <meal> is a sample menu and may change. <M1 or M2 sentence>
+It's the <name> schedule. <M1 or M2 sentence>
 ```
 
 Sample, "What's for dinner?" on Thanksgiving (Thu 2026-11-26) at 2:00 PM:
 ```
-It's the Thanksgiving Holiday schedule, so dinner is a sample menu and may change. At dinner, they have Beef Stroganoff, Butter Egg Noodle, Steamed Broccoli, and Oregano Roasted Carrots.
+It's the Thanksgiving Holiday schedule. At dinner, they have Beef Stroganoff, Butter Egg Noodle, Steamed Broccoli, and Oregano Roasted Carrots.
 ```
 
-During the meal, the second sentence is "Right now dinner has Beef Stroganoff, ...". Asked on Wednesday about tomorrow: "Tomorrow is the Thanksgiving Holiday schedule, so dinner is a sample menu and may change. At dinner tomorrow, they have ...".
+During the meal, the second sentence is "Right now dinner has Beef Stroganoff, ...". Asked on Wednesday about tomorrow: "Tomorrow is the Thanksgiving Holiday schedule. At dinner tomorrow, they have ...".
 
 ### M5. Meal not served that day (6.3)
 
@@ -102,7 +102,7 @@ Pizza: Cheese Pizza, Pepperoni Pizza, Roasted Vegetable Pizza
 | "What's for breakfast?" (Sat) | Breakfast isn't served on weekends, only brunch and dinner. |
 | "What's for breakfast Saturday?" (Wed) | Breakfast isn't served on weekends. Saturday it's brunch and dinner. |
 | "What's for brunch?" (Mon) | Brunch is only on weekends, holidays, and breaks. Today it's breakfast, lunch, Lite Lunch, and dinner. |
-| "What's for lunch?" (Thanksgiving) | It's the Thanksgiving Holiday schedule, so there's no lunch, only brunch and dinner. Then the brunch menu, labeled as a sample menu (M4). |
+| "What's for lunch?" (Thanksgiving) | It's the Thanksgiving Holiday schedule, so there's no lunch, only brunch and dinner. Then the brunch menu (M2), with no second reason line. |
 
 In the brunch row, "today" stays because it contrasts today with weekends; it is the only place a today reply names the day.
 
@@ -251,7 +251,7 @@ These follow the patterns above for cases the samples don't show. They are marke
 | --- | --- | --- |
 | B1 | Two meals named today ("lunch or dinner?") | Lunch or dinner? (M8 without a day) |
 | B2 | All hours on an override day | It's the \<name\> schedule, so the hours are: then one meal per line |
-| B3 | Food lookup on a sample menu, found or not | It's the \<name\> schedule, so the menu is a sample and may change. Then the section 5 reply |
+| B3 | Food lookup on an override day, found or not | It's the \<name\> schedule. Then the section 5 reply |
 | B4 | Food found only at meals that are over, more than one | \<Meal\> and \<meal\> are over for today. |
-| B5 | Lunch asked on a holiday or break, then the brunch menu | The M5 holiday line, then "Brunch is a sample menu and may change." before the menu, so the reason isn't repeated |
+| B5 | Lunch asked on a holiday or break, then the brunch menu | The M5 holiday line, then the brunch menu (M2), so the reason isn't repeated |
 | B6 | Open now on an override day | The section 4 reply after "It's the \<name\> schedule, so ", first word lowercase ("..., so yes, brunch is being served until 11:00 AM.") |

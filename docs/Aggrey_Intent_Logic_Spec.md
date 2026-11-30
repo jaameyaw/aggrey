@@ -275,13 +275,13 @@ The finished-meal rule only applies when the date is today. "What's for lunch to
 ### 6.5 Provisional data
 
 - **Decided** (PRD 3): provisional hours and menus must never be presented as confirmed.
-- The holiday brunch and dinner menus (`menu_scope = 'holiday_sample'`) are always labeled as sample menus. **Decided** (PRD 3, N-16).
+- **Decided (owner, 2026-11-29), replaces the sample-menu label (PRD 3, N-16) for now:** replies from the holiday brunch and dinner menus (`menu_scope = 'holiday_sample'`) carry no "sample menu" label. They still start with the override reason ("It's the Thanksgiving Holiday schedule.", `Aggrey_Reply_Templates.md` A4 and M4), so students know the day is different. To revisit when the real holiday menu arrives (N-26).
 - **Decided (N-43, 2026-10-30):** for the pilot and testing, every override's hours are treated as confirmed, whatever its `verification_status`, including `pending_confirmation` (the Virtual Classes, Reading Day & Exams period, 2026-11-30 to 2026-12-12). Replies give those hours without a "not yet confirmed" label. This will be revisited when the real hours arrive (N-25). The sample-menu label above is not affected.
 
 ### 6.6 Holiday and break menus
 
 - **Brunch — Decided** (PRD FR-6, roadmap Section 2 item 7): query `menu_scope = 'holiday_sample'` only. Never query or copy Saturday (`day_of_week = 6`) rows. The metadata key `holiday_brunch_source = saturday_sample` records where the sample came from and is never used to choose rows.
-- **Dinner — Decided** (N-16, answered 2026-10-24): the holiday and break dinner is a copy of Saturday dinner, stored as `holiday_sample` dinner rows (dataset `mvp_v1_3`). Query `menu_scope = 'holiday_sample'` and `meal_type = 'dinner'` only, exactly like brunch. Never query Saturday's `weekly` rows at runtime, and never use the calendar weekday's dinner. The metadata key `holiday_dinner_source = saturday_sample` records where the sample came from and is never used to choose rows. The reply labels it as a sample menu that may change (6.5).
+- **Dinner — Decided** (N-16, answered 2026-10-24): the holiday and break dinner is a copy of Saturday dinner, stored as `holiday_sample` dinner rows (dataset `mvp_v1_3`). Query `menu_scope = 'holiday_sample'` and `meal_type = 'dinner'` only, exactly like brunch. Never query Saturday's `weekly` rows at runtime, and never use the calendar weekday's dinner. The metadata key `holiday_dinner_source = saturday_sample` records where the sample came from and is never used to choose rows. The reply carries no sample-menu label (6.5).
 
 ### 6.7 Missing data
 
@@ -317,8 +317,8 @@ The finished-meal rule only applies when the date is today. "What's for lunch to
 | Weekday lunch, station named | That station's items only. No station question. | **Decided** (PRD FR-12) |
 | Weekday lunch, "everything," "all," "full menu" | Same as no station named: every station, grouped by station, after the station intro line | **Decided** (PRD FR-12, N-19, N-42) |
 | Brunch (weekend) | All brunch items grouped by station, after the station intro line. No station question. | **Decided (N-42)** |
-| Brunch (holiday or break) | `holiday_sample` items grouped by station, labeled as a sample menu | **Decided** (6.6) |
-| Dinner (holiday or break) | `holiday_sample` dinner items, labeled as a sample menu | **Decided** (6.6, N-16) |
+| Brunch (holiday or break) | `holiday_sample` items grouped by station, after the override reason; no sample label (6.5) | **Decided** (6.6) |
+| Dinner (holiday or break) | `holiday_sample` dinner items, after the override reason; no sample label (6.5) | **Decided** (6.6, N-16) |
 | Breakfast, dinner (weekday or weekend) | All items for that day and meal | **Decided** (PRD FR-6) |
 | Station named for a non-lunch meal ("What's at the grill for brunch?") | That station's items for that meal | **Decided (N-40)** |
 | Station named, no meal named ("What's the special today?", "What's at the turntable?") | Use the meal on that day's schedule whose menu has the station (weekday: Pizza is lunch, Dinner / turntable is dinner; weekend: Pizza is brunch). In the current data each station appears in only one meal per day. If data ever puts a station in more than one meal that day, use the next meal (6.4), or the last one if all are over, then apply the finished-meal rule. If none does, use the 6.7 station rule for the day's main meal (lunch on weekdays, brunch otherwise). This rule comes before the N-41 no-meal rules. | **Decided (N-40)** |
@@ -514,7 +514,7 @@ Checked against all 223 menu rows of `mvp_v1_2` on 2026-10-24. The four holiday 
 | --- | --- |
 | Name the day only when it isn't today: a reply about today names no day; another day uses the student's word ("tomorrow," "Friday"), never a weekday tag or date. On an override date, give the override name as the reason when it changes the answer ("It's the Thanksgiving Holiday schedule, so ..."). Wording in `Aggrey_Reply_Templates.md` (S4, S11). | **Decided (N-18, 2026-11-24)**, replaces "always name the day" (roadmap M6 step 5) |
 | 12-hour times with minutes always shown: "5:00 to 8:00 PM", or "11:00 AM to 2:00 PM" when AM and PM differ. | **Decided (N-18, 2026-11-29)**, template S3 |
-| Sample menus are labeled in plain words ("sample menu"). Hours carry no "not yet confirmed" label (N-43). | **Decided** (PRD 3, N-43) |
+| Holiday sample menus carry no "sample menu" label for now; the reply starts with the override reason instead. Hours carry no "not yet confirmed" label (N-43). | **Decided** (owner, 2026-11-29; N-43) |
 | Missing food is "not on the menu I have," never "not served." | **Decided** (schema doc section 13) |
 | Multi-station replies are grouped by station. If a reply is longer than Sendblue's limit (roadmap M7 step 1), split it between stations, never inside a station. | **Decided** (N-19) |
 | Station order: the data has no station-order column, so stations are listed alphabetically, as the schema doc's queries do. This puts "Grill / sandwich" before "Main hot-food." A different order would need a schema change. | **Decided (N-40)**, confirmed by N-18 (2026-11-29), template S7 |
@@ -672,3 +672,5 @@ Section 9.4 decisions: "burger"/"hamburger" match the patties and Veggie Burger,
 **Amendment, November 29, 2026** (project owner, during M6 step 3): the context store holds at most 10,000 senders; when full, the oldest context is dropped after expired ones are cleared. Section 8 updated.
 
 **Amendment, November 29, 2026** (project owner, during M6 step 4b): the record of numbers seen before holds at most 10,000; when full, the least recently seen is forgotten (section 7.6). Reply wording for four cases the templates didn't cover is decided in `Aggrey_Reply_Templates.md` section 8.1: a named meal that hasn't started, today's hours, food found at a finished meal and a later one, and the holiday reason on every override-day reply. Section 8.2 there lists six more built from the templates for owner review.
+
+**Amendment, November 29, 2026** (project owner, during M6 step 4b): for now, replies from the holiday and break sample menus carry no "sample menu and may change" label; they start with the override reason instead. This replaces the sample-label rule from PRD section 3 and N-16 (sections 6.5, 6.6, 7.1, and 10 updated). To revisit when the real holiday menu arrives (N-26).

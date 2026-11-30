@@ -101,8 +101,8 @@ def test_m3_one_station(text: str, now: datetime, expected: str) -> None:
     assert one(text, now) == expected
 
 
-def test_m4_holiday_sample_menu() -> None:
-    reason = "It's the Thanksgiving Holiday schedule, so dinner is a sample menu and may change."
+def test_m4_holiday_menu() -> None:
+    reason = "It's the Thanksgiving Holiday schedule."
     assert one("What's for dinner?", at(THANKSGIVING, 14)) == (
         f"{reason} At dinner, they have {SAMPLE_DINNER}."
     )
@@ -110,9 +110,20 @@ def test_m4_holiday_sample_menu() -> None:
         f"{reason} Right now dinner has {SAMPLE_DINNER}."
     )
     assert one("What's for dinner tomorrow?", at(THANKSGIVING_WED, 9)) == (
-        "Tomorrow is the Thanksgiving Holiday schedule, so dinner is a sample menu and may"
-        f" change. At dinner tomorrow, they have {SAMPLE_DINNER}."
+        "Tomorrow is the Thanksgiving Holiday schedule."
+        f" At dinner tomorrow, they have {SAMPLE_DINNER}."
     )
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["What's for dinner?", "What's for brunch?", "What's for lunch?", "Any chicken?", "wings?"],
+)
+def test_no_sample_label_for_now(text: str) -> None:
+    # Owner, 2026-11-29: holiday replies carry no "sample ... may change" label.
+    for reply in say(text, at(THANKSGIVING, 9)):
+        assert "sample" not in reply.lower()
+        assert "may change" not in reply
 
 
 def test_m5_lunch_on_saturday_then_brunch() -> None:
@@ -148,13 +159,13 @@ def test_m5_meal_not_served(text: str, now: datetime, expected: str) -> None:
     assert one(text, now) == expected
 
 
-def test_m5_lunch_on_thanksgiving_with_b5_sample_line() -> None:
+def test_m5_lunch_on_thanksgiving_then_brunch_b5() -> None:
     lines = one("What's for lunch?", at(THANKSGIVING, 9)).split("\n")
     assert lines[0] == (
         "It's the Thanksgiving Holiday schedule, so there's no lunch, only brunch and dinner."
     )
-    assert lines[1] == "Brunch is a sample menu and may change."
-    assert lines[2].startswith("Brunch has ") and lines[2].endswith(" stations:")
+    # The reason isn't repeated before the brunch menu.
+    assert lines[1].startswith("Brunch has ") and lines[1].endswith(" stations:")
 
 
 def test_m6_lite_lunch() -> None:
@@ -384,14 +395,12 @@ def test_b2_all_hours_on_an_override_day() -> None:
     )
 
 
-def test_b3_food_on_a_sample_menu() -> None:
+def test_b3_food_on_an_override_day() -> None:
     assert one("Do they have beef stroganoff?", at(THANKSGIVING, 9)) == (
-        "It's the Thanksgiving Holiday schedule, so the menu is a sample and may change."
-        " Yes, at dinner they have Beef Stroganoff."
+        "It's the Thanksgiving Holiday schedule. Yes, at dinner they have Beef Stroganoff."
     )
     assert one("Do they have wings?", at(THANKSGIVING, 9)) == (
-        "It's the Thanksgiving Holiday schedule, so the menu is a sample and may change."
-        " No wings on the menu I have."
+        "It's the Thanksgiving Holiday schedule. No wings on the menu I have."
     )
 
 

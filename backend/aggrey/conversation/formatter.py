@@ -155,6 +155,11 @@ class _Writer:
         subject = "It's" if word is None else f"{_cap(word)} is"
         return f"{subject} the {override.name} schedule, so "
 
+    def reason_sentence(self, day: Day) -> str | None:
+        """The override reason on its own: "It's the Labor Day schedule." (M4, B3)."""
+        reason = self.reason(day)
+        return reason.removesuffix(", so ") + "." if reason else None
+
     def lead(self, day: Day, clause: str, reason_given: bool = False) -> str:
         """Start with the override reason on holiday and break days (A4)."""
         reason = None if reason_given else self.reason(day)
@@ -191,12 +196,9 @@ class _Writer:
                 if now
                 else f"At {meal}{self.after(day)}, they have {items}."
             )
-        if not menu.sample:
-            return body
-        label = f"{meal} is a sample menu and may change."
-        reason = None if reason_given else self.reason(day)
-        sample = reason + label if reason else _cap(label)
-        return _join(sample, body)
+        # No sample label for now (owner, 2026-11-29); the reason says the day is different.
+        reason = None if reason_given else self.reason_sentence(day)
+        return _join(reason, body) if reason else body
 
     def lite_lunch(self, answer: LiteLunchAnswer) -> str:
         if answer.window is None:
@@ -286,7 +288,7 @@ class _Writer:
 
     def food_found(self, answer: FoodFoundAnswer) -> str:
         search, day = answer.search, answer.day
-        prefix = self.food_prefix(answer.day, search.meal_not_served, search.sample)
+        prefix = self.food_prefix(answer.day, search.meal_not_served)
         over = set(answer.over_meals)
         remaining = [m for m in search.matches if m.meal not in over]
         if not remaining:
@@ -332,19 +334,16 @@ class _Writer:
         return f"{_cap(_and([_meal(m) for m in meals]))} {verb} over for today."
 
     def food_not_found(self, answer: FoodNotFoundAnswer) -> str:
-        sample = answer.day.schedule.override is not None
-        prefix = self.food_prefix(answer.day, answer.meal_not_served, sample)
+        prefix = self.food_prefix(answer.day, answer.meal_not_served)
         body = f"No {answer.keyword} on the menu I have{self.for_day(answer.day)}."
         return f"{prefix} {body}" if prefix else body
 
-    def food_prefix(self, day: Day, meal_not_served: MealType | None, sample: bool) -> str:
-        parts = []
+    def food_prefix(self, day: Day, meal_not_served: MealType | None) -> str:
+        """The not-served sentence (7.4 step 3), else the override reason (B3)."""
         if meal_not_served is not None:
             others = _and([_meal(m) for m in meals_served(day.schedule.schedule_type)])
-            parts.append(self.not_served_sentence(day, meal_not_served, others))
-        elif sample and (reason := self.reason(day)):
-            parts.append(f"{reason}the menu is a sample and may change.")
-        return " ".join(parts)
+            return self.not_served_sentence(day, meal_not_served, others)
+        return self.reason_sentence(day) or ""
 
 
 # Sentences without a day.
