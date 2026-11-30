@@ -215,7 +215,7 @@ The not-found template is "No \<keyword\> on the menu I have[ for \<day\>]." It 
 | C7 | Meal has zero hours rows (hypothetical) | I don't have dinner hours for Friday. | 6.7 |
 | C8 | Database unreachable | I can't get dining info right now. Try again in a few minutes. | 6.7 |
 | C9 | Rate limit, 6th message in 60 seconds (sent once) | You're sending messages too fast. Give me a minute, then try again. | N-21 |
-| C10 | STOP, HELP, and other carrier keywords | No reply from Aggrey; Sendblue handles them. | N-11 |
+| C10 | STOP, START, and other carrier keywords | No reply from Aggrey; Sendblue handles them. "help" is not one of them: it gets the C2 help reply. | N-11 |
 
 ---
 

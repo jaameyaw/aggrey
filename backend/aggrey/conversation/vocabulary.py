@@ -61,9 +61,11 @@ FILLER_WORDS = _words(
 )
 
 # Spec 3.5: the whole message, after normalization.
-CARRIER_KEYWORDS = _phrases("stop", "unsubscribe", "cancel", "end", "quit", "help")
+CARRIER_KEYWORDS = _phrases(
+    "stop", "unsubscribe", "cancel", "opt out", "revoke", "end", "quit", "start"
+)
 HELP_PHRASES = _phrases(
-    "what can you do", "how does this work", "commands", "hi", "hello", "hey", "yo"
+    "help", "what can you do", "how does this work", "commands", "hi", "hello", "hey", "yo"
 )
 
 # Section 4 trigger phrases.
