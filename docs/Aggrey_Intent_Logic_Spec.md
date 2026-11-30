@@ -339,6 +339,7 @@ The finished-meal rule only applies when the date is today. "What's for lunch to
 | Meal named but not served that day | Not served that day, then the day's meals with their times | **Decided (N-40)** |
 | No meal named ("What are the hours tomorrow?") | Every meal on that day's schedule with its times, in start-time order | **Decided (N-40)** |
 | Zero hours rows | Hours aren't available | **Decided** (6.7) |
+| No meal named, some meals have no hours rows | The meals that have hours, then "I don't have \<meal\> hours." after the list. With no hours at all, only "I don't have \<day\>'s hours." (after the override reason, if any). A meal named but not served that day lists the day's meals by name instead of times. | **Decided** (owner, 2026-11-29; 6.7) |
 
 ### 7.3 `open_now`
 
@@ -356,6 +357,7 @@ For today, using section 6.4:
 | Before the first meal | "No, the caf is closed right now. \<First meal\> starts at \<start\>." | **Decided** (N-15) |
 | After the last meal | "No, the caf is closed." Nothing about tomorrow. | **Decided** (N-15 example of 9 PM; matches N-14) |
 | Meal named ("Is lunch still open?") | Answer for that meal only: being served until \<end\>, not started yet, or over (then the 6.4 rule) | **Decided (N-40)** |
+| "How long" with a meal and an `open_now` trigger ("How long is lunch open?") | Same as a meal named, without "yes": "\<Meal\> is being served until \<end\>." With no meal, as "when" with no meal (next row). | **Decided** (owner, 2026-11-29) |
 | "When" or "what time" with no meal ("When does the caf close?", "What time does the caf open?") | Answer with times, not "yes" or "no": while a meal is being served, "\<Meal\> is served until \<end\>." Otherwise, "Nothing is being served right now. \<Next meal\> is served \<start\> to \<end\>." After the last meal, "The caf is closed for today." | **Decided (N-40)** |
 
 The `hours` table stores serving windows, not building hours (schema doc section 20). Aggrey treats "the caf is open" as "a meal is being served": yes while a serving window is running, "closed" outside every window. It never claims the caf is open outside the stored windows. **Decided** (N-15, answered 2026-10-24).

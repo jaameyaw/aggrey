@@ -242,6 +242,8 @@ Spec section 10 now points to this document for wording, emojis, tone, time form
 | A2 | All of today's hours ("What are the hours today?") | Header `Today's hours:`, then one meal per line as in section 3. Like the brunch row in M5, "today" stays here because a bare "Hours:" reads oddly. |
 | A3 | Food found at a meal that's over and at a later one ("Any chicken?" at 3:30 PM) | Show only the meals still to come today. The finished meal is left out. A single match at a finished meal still gets the N-44 reply in section 5. |
 | A4 | Holiday and break days (S11) | Every menu, hours, open-now, and food reply on an override day starts with the reason: "It's the \<name\> schedule, so ...", or "Tomorrow is ..." / "\<Weekday\> is ..." for another day. Example: "It's the Labor Day schedule, so brunch is 10:30 AM to 1:30 PM." |
+| A5 | All hours with some meals missing (6.7) | The list, then "I don't have dinner hours." on its own line. No hours at all: "I don't have today's hours." |
+| A6 | "How long is lunch open?" while lunch is on | Lunch is being served until 2:00 PM. (no "Yes") |
 
 ### 8.2 Built from the approved templates, for owner review in the M6 step 4b pull request
 

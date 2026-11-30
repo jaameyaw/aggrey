@@ -234,7 +234,7 @@ class _Writer:
 
     def not_served(self, answer: MealNotServedAnswer) -> str:
         day, then = answer.day, answer.then
-        if isinstance(then, DayHoursAnswer):
+        if isinstance(then, DayHoursAnswer) and not then.missing:
             others = _and([f"{_meal(w.meal_type)} {_range(w)}" for w in then.windows])
         else:
             others = _and([_meal(m) for m in answer.meals_today])
@@ -281,7 +281,16 @@ class _Writer:
             head = "Today's hours:"
         else:
             head = f"Hours {word}:"
+        if not answer.windows:
+            # 6.7, no hours at all (owner, 2026-11-29).
+            missing = f"I don't have {self.day_word(answer.day) or 'today'}'s hours."
+            first = self.reason_sentence(answer.day)
+            return f"{first} {missing}" if first else missing
         lines = [f"{_cap(_meal(w.meal_type))} {_range(w)}" for w in answer.windows]
+        if answer.missing:
+            # 6.7, some hours missing: name them after the list (owner, 2026-11-29).
+            names = _and([_meal(m) for m in answer.missing], "or")
+            lines.append(f"I don't have {names} hours.")
         return "\n".join([head, *lines])
 
     # Food lookup (section 5).
@@ -378,9 +387,11 @@ def _open_now(answer: OpenNowAnswer) -> str:
             )
         return "the caf is closed for today."
     if current is not None:
+        # "How long is lunch open?" gets no "yes" (owner, 2026-11-29).
+        yes = "" if answer.asks_when else "yes, "
         if current.meal_type is MealType.LITE_LUNCH:
-            return f"yes, Lite Lunch is on until {_clock(current.end_time)}, but {LITE_LUNCH_NOTE}"
-        return f"yes, {_meal(current.meal_type)} is being served until {_clock(current.end_time)}."
+            return f"{yes}Lite Lunch is on until {_clock(current.end_time)}, but {LITE_LUNCH_NOTE}"
+        return f"{yes}{_meal(current.meal_type)} is being served until {_clock(current.end_time)}."
     if answer.next_window is not None:
         upcoming = answer.next_window
         return (

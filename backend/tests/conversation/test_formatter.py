@@ -10,13 +10,14 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from aggrey.adapters.fake import FakeRepository
 from aggrey.conversation.answer import decide
 from aggrey.conversation.formatter import MULTI_STATION_MEALS, Reply, format_reply
 from aggrey.conversation.interpreter import PendingMeal, interpret
 from aggrey.domain.dates import to_local
-from aggrey.domain.models import MealType, MenuScope
+from aggrey.domain.models import MealType, MenuScope, ServiceHours
 from tests.conftest import run
-from tests.domain.seed import MENUS, full_repository
+from tests.domain.seed import HOLIDAYS, HOURS, MENUS, full_repository
 
 NY = ZoneInfo("America/New_York")
 MON, WED, SAT, SUN = date(2026, 10, 26), date(2026, 10, 28), date(2026, 10, 31), date(2026, 10, 25)
@@ -411,6 +412,49 @@ def test_b4_food_only_at_finished_meals() -> None:
 def test_b6_open_now_on_an_override_day() -> None:
     assert one("Is the caf open?", at(THANKSGIVING, 10, 30)) == (
         "It's the Thanksgiving Holiday schedule, so yes, brunch is being served until 11:00 AM."
+    )
+
+
+def test_how_long_open_drops_the_yes() -> None:
+    # Owner, 2026-11-29.
+    assert one("how long is lunch open", at(MON, 12)) == "Lunch is being served until 2:00 PM."
+    assert one("Is lunch still open?", at(MON, 12)) == "Yes, lunch is being served until 2:00 PM."
+
+
+# 6.7 missing hours: a closing sentence after the list (owner, 2026-11-29, option B).
+
+
+def say_with_hours(text: str, now: datetime, hours: list[ServiceHours]) -> Reply:
+    repository = FakeRepository(
+        menus=MENUS, hours=hours, holidays=HOLIDAYS, metadata={"timezone": "America/New_York"}
+    )
+    answer = run(decide(interpret(text, now, NY), now, NY, repository))
+    return format_reply(answer, to_local(now, NY).date())
+
+
+def test_day_hours_names_the_missing_meal() -> None:
+    no_dinner = [h for h in HOURS if h.meal_type is not MealType.DINNER]
+    assert say_with_hours("What are the hours today?", at(MON), no_dinner) == (
+        "Today's hours:\nBreakfast 7:30 to 9:30 AM\nLunch 11:00 AM to 2:00 PM\n"
+        "Lite Lunch 2:00 to 3:00 PM\nI don't have dinner hours.",
+    )
+
+
+def test_day_hours_with_no_hours_at_all() -> None:
+    assert say_with_hours("What are the hours today?", at(MON), []) == (
+        "I don't have today's hours.",
+    )
+    assert say_with_hours("What are the hours tomorrow?", at(SUN), []) == (
+        "I don't have tomorrow's hours.",
+    )
+    assert say_with_hours("What are the hours today?", at(THANKSGIVING), []) == (
+        "It's the Thanksgiving Holiday schedule. I don't have today's hours.",
+    )
+
+
+def test_not_served_with_missing_hours_names_the_meals() -> None:
+    assert say_with_hours("What time is breakfast Saturday?", at(MON), []) == (
+        "Breakfast isn't served on weekends. Saturday it's brunch and dinner.",
     )
 
 
