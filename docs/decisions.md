@@ -17,9 +17,9 @@ The full wording in `roadmap.md` Section 1, the Intent and Logic Spec, the reply
 
 ## At a glance
 
-- **Decided:** about 70 decisions across 11 topics (below)
+- **Decided:** about 71 decisions across 11 topics (below)
 - **Please confirm:** 6 things Claude assumed that you never said yes to ([jump](#please-confirm))
-- **Still to decide:** 21 open questions, plus 6 replies waiting for your OK in PR #38 ([jump](#still-to-decide))
+- **Still to decide:** 21 open questions ([jump](#still-to-decide))
 - **Docs out of date:** places that still say the old thing ([jump](#docs-that-are-out-of-date))
 - **Known issues:** 5 small reply and handler bugs left for a follow-up PR after #38 ([jump](#known-issues-to-fix-after-pr-38))
 
@@ -275,6 +275,17 @@ Topics:
 - **Why:** "i don't like the fact that the day is in the answer," and you wanted time shown only when it's important.
 - **Ref:** N-18; `Aggrey_Reply_Templates.md`
 
+### Six more replies approved (B1–B6)
+- **Decided:** Nov 29, 2026
+- **What:** Claude wrote these from the approved patterns for cases the samples didn't show, and you approved them as written:
+  - **B1:** two meals named: "Lunch or dinner?"
+  - **B2:** all hours on a holiday: "It's the Thanksgiving Holiday schedule, so the hours are:" then the list.
+  - **B3:** food on a holiday menu: "It's the Thanksgiving Holiday schedule. Yes, at dinner they have Beef Stroganoff."
+  - **B4:** food found only at finished meals: "Lunch and dinner are over for today."
+  - **B5:** lunch asked on a holiday: "It's the Thanksgiving Holiday schedule, so there's no lunch, only brunch and dinner." then the brunch menu.
+  - **B6:** "Is the caf open?" on a holiday: "It's the Thanksgiving Holiday schedule, so yes, brunch is being served until 11:00 AM."
+- **Ref:** N-18; `Aggrey_Reply_Templates.md` section 8.2; PR #38
+
 ### Holiday and break replies always give the reason
 - **Decided:** Nov 29, 2026
 - **What:** On a holiday or break day, every menu, hours, and "is it open" reply starts with the reason, even a plain hours question. Example: "It's the Labor Day schedule, so brunch is 10:30 AM to 1:30 PM."
@@ -443,15 +454,6 @@ Claude suggested or assumed these, and you never said yes outright. Change any t
 - **N-36:** One environment, or staging plus production?
 - **N-37:** Count usage with hashed phone numbers and no message text?
 - **N-38:** Pilot testers, how many, start date, and length.
-
-**Waiting for your OK in PR #38 (reply templates section 8.2)**
-Claude wrote six replies that follow the approved patterns but aren't signed off yet:
-- **B1:** two meals named: "Lunch or dinner?"
-- **B2:** all hours on a holiday: "It's the Thanksgiving Holiday schedule, so the hours are:" then the list.
-- **B3:** food on a holiday menu: "It's the Thanksgiving Holiday schedule. Yes, at dinner they have Beef Stroganoff."
-- **B4:** food found only at finished meals: "Lunch and dinner are over for today."
-- **B5:** lunch asked on a holiday: "It's the Thanksgiving Holiday schedule, so there's no lunch, only brunch and dinner." then the brunch menu.
-- **B6:** "Is the caf open?" on a holiday: "It's the Thanksgiving Holiday schedule, so yes, brunch is being served until 11:00 AM."
 
 ---
 

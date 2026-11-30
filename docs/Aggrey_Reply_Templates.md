@@ -245,9 +245,9 @@ Spec section 10 now points to this document for wording, emojis, tone, time form
 | A5 | All hours with some meals missing (6.7) | The list, then "I don't have dinner hours." on its own line. No hours at all: "I don't have today's hours." |
 | A6 | "How long is lunch open?" while lunch is on | Lunch is being served until 2:00 PM. (no "Yes") |
 
-### 8.2 Built from the approved templates, for owner review in the M6 step 4b pull request
+### 8.2 Built from the approved templates, approved by the owner (2026-11-29)
 
-These follow the patterns above for cases the samples don't show. They are marked here so the owner can change any of them.
+These follow the patterns above for cases the samples don't show. Claude wrote them for PR #38 and the owner approved them as written.
 
 | # | Case | Wording |
 | --- | --- | --- |
