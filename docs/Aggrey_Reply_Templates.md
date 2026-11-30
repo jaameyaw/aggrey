@@ -229,3 +229,29 @@ The not-found template is "No \<keyword\> on the menu I have[ for \<day\>]." It 
 4. Food lookup across several meals: "Lunch, Main hot-food: ..." became "Lunch (main hot-food): ...".
 
 Spec section 10 now points to this document for wording, emojis, tone, time format, and station layout.
+
+---
+
+## 8. Added at M6 step 4b
+
+### 8.1 Decided by the owner (2026-11-29)
+
+| # | Case | Wording |
+| --- | --- | --- |
+| A1 | A named meal that hasn't started ("Is dinner open?" at 3:00 PM) | Not yet. Dinner is 5:00 to 8:00 PM. |
+| A2 | All of today's hours ("What are the hours today?") | Header `Today's hours:`, then one meal per line as in section 3. Like the brunch row in M5, "today" stays here because a bare "Hours:" reads oddly. |
+| A3 | Food found at a meal that's over and at a later one ("Any chicken?" at 3:30 PM) | Show only the meals still to come today. The finished meal is left out. A single match at a finished meal still gets the N-44 reply in section 5. |
+| A4 | Holiday and break days (S11) | Every menu, hours, open-now, and food reply on an override day starts with the reason: "It's the \<name\> schedule, so ...", or "Tomorrow is ..." / "\<Weekday\> is ..." for another day. Example: "It's the Labor Day schedule, so brunch is 10:30 AM to 1:30 PM." |
+
+### 8.2 Built from the approved templates, for owner review in the M6 step 4b pull request
+
+These follow the patterns above for cases the samples don't show. They are marked here so the owner can change any of them.
+
+| # | Case | Wording |
+| --- | --- | --- |
+| B1 | Two meals named today ("lunch or dinner?") | Lunch or dinner? (M8 without a day) |
+| B2 | All hours on an override day | It's the \<name\> schedule, so the hours are: then one meal per line |
+| B3 | Food lookup on a sample menu, found or not | It's the \<name\> schedule, so the menu is a sample and may change. Then the section 5 reply |
+| B4 | Food found only at meals that are over, more than one | \<Meal\> and \<meal\> are over for today. |
+| B5 | Lunch asked on a holiday or break, then the brunch menu | The M5 holiday line, then "Brunch is a sample menu and may change." before the menu, so the reason isn't repeated |
+| B6 | Open now on an override day | The section 4 reply after "It's the \<name\> schedule, so ", first word lowercase ("..., so yes, brunch is being served until 11:00 AM.") |

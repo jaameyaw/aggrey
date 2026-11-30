@@ -399,7 +399,7 @@ Used only when a context is pending (section 8).
 - If the first message is a greeting or `help` (for example "hi"), the intro is the whole reply. The usual help reply is not sent as well.
 - Otherwise the message is read as usual, and its normal reply (menu, hours, food lookup, `unclear`, and so on) follows as a second text, right after the intro. Example: "What's for dinner?" gets the intro, then tonight's dinner menu.
 - After that, the number is no longer new, and Aggrey just answers.
-- "New" means Aggrey has no record of the number. Like the context in section 8, that record is kept in memory for a single server instance, so after a restart a returning student may see the intro once more.
+- "New" means Aggrey has no record of the number. Like the context in section 8, that record is kept in memory for a single server instance, so after a restart a returning student may see the intro once more. The record holds at most 10,000 numbers; when it is full, the least recently seen number is forgotten, and that student sees the intro once more too. **Decided** (owner, 2026-11-29).
 - STOP and HELP keywords (7.8, N-11) are handled first and never get the intro.
 
 ### 7.7 `unclear`
@@ -670,3 +670,5 @@ Section 9.4 decisions: "burger"/"hamburger" match the patties and Veggie Burger,
 **Amendment, November 29, 2026** (project owner, N-18): reply wording approved in `Aggrey_Reply_Templates.md`. A reply about today names no day; menu and food-lookup replies leave out serving times unless the time matters; no emojis; 12-hour times with minutes; one line per station; "the caf". Not-found food lookups read "No \<keyword\> on the menu I have." The help examples name food that is in the data. Sections 6, 7.1, 7.4, 7.6, 10, and 11 updated.
 
 **Amendment, November 29, 2026** (project owner, during M6 step 3): the context store holds at most 10,000 senders; when full, the oldest context is dropped after expired ones are cleared. Section 8 updated.
+
+**Amendment, November 29, 2026** (project owner, during M6 step 4b): the record of numbers seen before holds at most 10,000; when full, the least recently seen is forgotten (section 7.6). Reply wording for four cases the templates didn't cover is decided in `Aggrey_Reply_Templates.md` section 8.1: a named meal that hasn't started, today's hours, food found at a finished meal and a later one, and the holiday reason on every override-day reply. Section 8.2 there lists six more built from the templates for owner review.
