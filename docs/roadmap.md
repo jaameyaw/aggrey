@@ -25,7 +25,7 @@ This roadmap breaks the MVP into modules. Each module lists its goal, dependenci
 
 ## 1. Inputs needed from the project owner
 
-Every item below is a blocker for at least one module. Each has an ID so code, pull requests, and docs can reference it (for example, "blocked on N-07"). Answer inline by adding **Answer (date):** with the decision.
+Every item below is a blocker for at least one module. Each has an ID so code, pull requests, and docs can reference it (for example, "blocked on N-07"). Answer inline by adding **Answer (date):** with the decision. `docs/decisions.md` keeps a short log of every answered item.
 
 Where an option is labeled "suggested," it is a proposal for you to accept or reject. It is not a decision until you confirm it.
 
@@ -174,7 +174,7 @@ Resolve these before or during M0. Do not silently work around them.
 
 - `README.md` covers setup, run, test, and deploy steps for a new developer.
 - Record significant decisions as short Architecture Decision Records in `docs/adr/` (for example `0001-database-access-method.md` after N-33).
-- Update this roadmap when a module finishes or a Section 1 item is answered.
+- Update this roadmap when a module finishes or a Section 1 item is answered. When a Section 1 item is answered, also add or update its row in `docs/decisions.md` in the same pull request.
 
 ### 3.8 Definition of done (every module)
 
@@ -471,7 +471,7 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
 4. **Context store:** keyed by sender, holding the pending date and awaiting-meal flag (N-41; there is no station question since N-42). Expires after 10 minutes (N-20). In memory and bounded in size for the single-instance pilot (architecture section 7). Put it behind an interface so a durable store can replace it later.
 5. **Response formatter:** turn M5 results into the approved templates in `Aggrey_Reply_Templates.md` (N-18). Rules:
    - Name the day only when it isn't today, using the student's word ("tomorrow," "Friday"); a reply about today names no day (N-18, 2026-11-24).
-   - Label sample menus in plain words. Override hours carry no provisional label (N-43).
+   - Start every override-day reply with the schedule reason. Sample menus and override hours carry no label (N-43; sample label dropped 2026-11-29).
    - Use 12-hour times with minutes ("5:00 to 8:00 PM", N-18).
    - Give a serving time only when it matters to the question (N-18).
    - If the asked-about meal is already over today, say so and give the next meal and its serving time (N-14). Do not show the finished meal's menu.
@@ -613,8 +613,8 @@ Expected results come from dataset `mvp_v1_3`. Dates are real 2026–2027 dates,
 | 7 | 2026-10-31 (Sat) | What's for lunch? | Lunch is not served on weekends; brunch and dinner are; shows Saturday brunch. |
 | 8 | 2026-10-31 (Sat) | What's for breakfast? | Breakfast is not served; brunch and dinner are the meals today. |
 | 9 | 2026-11-01 (Sun) | What time is brunch? | 10:30 AM to 1:30 PM. |
-| 10 | 2026-11-25 (Wed, Thanksgiving break) | What's for lunch? | No regular lunch; break schedule; brunch 10–11 AM, dinner 4–6 PM; holiday sample brunch menu labeled as such. |
-| 11 | 2026-11-25 (Wed) | What's for dinner? | Break hours 4–6 PM and the holiday sample dinner (Beef Stroganoff, Butter Egg Noodle, Steamed Broccoli, Oregano Roasted Carrots), labeled as a sample menu. Never the Wednesday weekly dinner (N-16). |
+| 10 | 2026-11-25 (Wed, Thanksgiving break) | What's for lunch? | No regular lunch; break schedule; brunch 10–11 AM, dinner 4–6 PM; the holiday sample brunch menu, after the schedule reason and with no sample label (2026-11-29). |
+| 11 | 2026-11-25 (Wed) | What's for dinner? | Break hours 4–6 PM and the holiday sample dinner (Beef Stroganoff, Butter Egg Noodle, Steamed Broccoli, Oregano Roasted Carrots), after the schedule reason and with no sample label (2026-11-29). Never the Wednesday weekly dinner (N-16). |
 | 12 | 2026-12-01 (Tue, virtual classes) | What time is dinner? | 4–6 PM, given as the hours with no "not yet confirmed" label (N-43). |
 | 13 | 2027-01-18 (Mon, MLK Day) | What time is brunch? | Holiday hours: 10:30 AM to 1:30 PM. |
 | 14 | 2026-09-07 (Mon, Labor Day) | What's for breakfast? | Breakfast not served; holiday brunch and dinner. |
@@ -638,7 +638,7 @@ Expected results come from dataset `mvp_v1_3`. Dates are real 2026–2027 dates,
 | 35 | 2026-10-26 (Mon) 20:30 | What's for dinner? | Dinner is over for today. No menu, and no pointer to tomorrow (N-14). |
 | 32 | 2026-10-26 (Mon) 22:00 ET (2026-10-27 02:00 UTC) | What's for lunch tomorrow? | Tuesday lunch, every station grouped, after the station intro line (N-42). "Today" and "tomorrow" come from `America/New_York`, not UTC (N-12). |
 | 33 | 2026-10-26 (Mon) 08:00 | What's for dinner? | No date given, so Monday dinner (today in `America/New_York`, N-12). |
-| 34 | 2026-11-25 (Wed, Thanksgiving break) | What's for brunch? | Holiday sample brunch (`menu_scope = 'holiday_sample'`), labeled provisional. Never Saturday's `weekly` rows (Section 2, item 7). |
+| 34 | 2026-11-25 (Wed, Thanksgiving break) | What's for brunch? | Holiday sample brunch (`menu_scope = 'holiday_sample'`), after the schedule reason and with no sample or provisional label (2026-11-29). Never Saturday's `weekly` rows (Section 2, item 7). |
 | 36 | 2026-10-26 (Mon) 08:00 | What's on the menu today? | Monday breakfast, all **9** items, no serving time (N-41; times only when they matter, N-18). |
 | 37 | 2026-10-26 (Mon) 14:30 | What's on the menu today? | Lite Lunch is being served until 3:00 PM and most lunch food is usually finished; then Monday dinner, 5:00 to 8:00 PM (N-41). |
 | 38 | 2026-10-26 (Mon) 20:30 | What's on the menu today? | The cafeteria is closed for the rest of today. No menu, nothing about tomorrow (N-41). |
