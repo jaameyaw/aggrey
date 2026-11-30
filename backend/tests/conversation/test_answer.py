@@ -296,9 +296,13 @@ def test_row_25_date_not_understood(text: str, reason: UnrecognizedReason) -> No
     assert ask(text, at(MON)) == DateNotUnderstoodAnswer(reason)
 
 
-@pytest.mark.parametrize("text", ["STOP", "help"])
+@pytest.mark.parametrize("text", ["STOP", "opt out", "Revoke", "START"])
 def test_row_29_carrier_keyword_gets_no_reply(text: str) -> None:
     assert isinstance(ask(text, at(MON)), NoReplyAnswer)
+
+
+def test_help_gets_the_help_reply() -> None:
+    assert isinstance(ask("HELP", at(MON)), HelpAnswer)
 
 
 def test_row_30_lunch_over_dinner_next() -> None:

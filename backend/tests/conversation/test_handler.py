@@ -75,6 +75,12 @@ def test_hi_after_the_intro_gets_help(chat: Conversation) -> None:
     assert reply.startswith("I'm Aggrey.")
 
 
+def test_first_help_gets_the_intro_then_help_gets_help(chat: Conversation) -> None:
+    assert run(chat.reply(ANA, "help", at(MON))) == (INTRO,)
+    (reply,) = run(chat.reply(ANA, "Help", at(MON)))
+    assert reply.startswith("I'm Aggrey.")
+
+
 def test_row_29_carrier_keyword_gets_nothing_not_even_the_intro(chat: Conversation) -> None:
     assert run(chat.reply(ANA, "STOP", at(MON))) == ()
     # STOP didn't count as a first message: the next one still gets the intro.
@@ -84,7 +90,7 @@ def test_row_29_carrier_keyword_gets_nothing_not_even_the_intro(chat: Conversati
 def test_carrier_keyword_leaves_the_pending_question(chat: Conversation) -> None:
     known(chat, ANA)
     run(chat.reply(ANA, "What's on the menu tomorrow?", at(SUN)))
-    assert run(chat.reply(ANA, "help", at(SUN, 10, 1))) == ()
+    assert run(chat.reply(ANA, "start", at(SUN, 10, 1))) == ()
     (reply,) = run(chat.reply(ANA, "dinner", at(SUN, 10, 2)))
     assert reply == f"At dinner tomorrow, they have {DINNER_ITEMS}"
 

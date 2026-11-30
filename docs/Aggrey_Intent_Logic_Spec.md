@@ -139,8 +139,9 @@ The full station name, normalized ("grill sandwich," "main hot food"), always wo
 
 | Keyword (whole message, after normalization) | Meaning | Status |
 | --- | --- | --- |
-| stop, unsubscribe, cancel, end, quit | Carrier keyword (opt out) | **Decided (N-11):** Sendblue handles it; Aggrey sends nothing (7.8) |
-| help | Carrier keyword (help) | **Decided (N-11):** Sendblue handles it; Aggrey sends nothing (7.8) |
+| stop, unsubscribe, cancel, opt out, revoke, end, quit | Carrier keyword (opt out) | **Decided (N-11):** Sendblue handles it; Aggrey sends nothing (7.8) |
+| start | Carrier keyword (opt back in) | **Decided (N-11, 2026-11-29):** Sendblue handles it; Aggrey sends nothing (7.8) |
+| help | Help | **Decided (N-11, changed 2026-11-29):** Sendblue's docs don't list HELP, so Aggrey answers it (7.6) |
 | what can you do, how does this work, commands | Help | **Decided (N-40)** |
 | hi, hello, hey, yo | Greeting | **Decided (N-40):** treated as help |
 
@@ -158,7 +159,7 @@ The full station name, normalized ("grill sandwich," "main hot food"), always wo
 | `food_lookup` | Is a specific food on the menu | food-item lookup |
 | `follow_up` | A short reply to a question Aggrey just asked (which meal, N-41) | conversation control |
 | `help` | What Aggrey can do, or a greeting | unsupported/unclear (FR-10) |
-| `carrier_keyword` | STOP, HELP, and the other section 3.5 carrier keywords, handled by Sendblue | not in PRD; N-11 |
+| `carrier_keyword` | STOP, START, and the other section 3.5 carrier keywords, handled by Sendblue | not in PRD; N-11 |
 | `unclear` | Anything else | unsupported/unclear (FR-10) |
 
 If you approve this list, the PRD's FR-2 should note that `open_now` is part of hours lookup, and that `follow_up`, `help`, and `carrier_keyword` are conversation controls.
@@ -183,8 +184,8 @@ If you approve this list, the PRD's FR-2 should note that `open_now` is part of 
 | Order | Rule | Example | Result |
 | --- | --- | --- | --- |
 | 1 | Empty message, or only emoji or punctuation | "??" | `unclear` |
-| 2 | Whole message is a carrier keyword (section 3.5) | "STOP", "help" | `carrier_keyword` |
-| 3 | Whole message is a help phrase or greeting | "what can you do", "hi" | `help` |
+| 2 | Whole message is a carrier keyword (section 3.5) | "STOP", "opt out" | `carrier_keyword` |
+| 3 | Whole message is a help phrase or greeting | "help", "what can you do", "hi" | `help` |
 | 4 | A context is pending and the message is a short answer to it (section 8) | "dinner" after the which-meal question | `follow_up` |
 | 5 | Unsupported date phrase present (section 3.2) | "What's for lunch 11/25?" | Intent is still detected by rules 6–9, but the reply asks the student to rephrase the date |
 | 6 | `open_now` trigger, and no "what time" or "when" next to a meal word | "Is the caf open?", "Is lunch still going?" | `open_now` |
@@ -402,7 +403,7 @@ Used only when a context is pending (section 8).
 - Otherwise the message is read as usual, and its normal reply (menu, hours, food lookup, `unclear`, and so on) follows as a second text, right after the intro. Example: "What's for dinner?" gets the intro, then tonight's dinner menu.
 - After that, the number is no longer new, and Aggrey just answers.
 - "New" means Aggrey has no record of the number. Like the context in section 8, that record is kept in memory for a single server instance, so after a restart a returning student may see the intro once more. The record holds at most 10,000 numbers; when it is full, the least recently seen number is forgotten, and that student sees the intro once more too. **Decided** (owner, 2026-11-29).
-- STOP and HELP keywords (7.8, N-11) are handled first and never get the intro.
+- STOP, START, and the other carrier keywords (7.8, N-11) are handled first and never get the intro.
 
 ### 7.7 `unclear`
 
@@ -412,7 +413,9 @@ Unsupported date phrase (section 3.2): ask the student to rephrase using a suppo
 
 ### 7.8 `carrier_keyword`
 
-**Decided (N-11, 2026-11-20).** Sendblue handles STOP and HELP. When the whole message is one of the carrier keywords in section 3.5 (stop, unsubscribe, cancel, end, quit, help), Aggrey sends nothing, so the student gets only Sendblue's reply. The keyword does not get the first-message intro (7.6) and does not clear or set context. Other help phrases ("what can you do", "hi") are `help`, not carrier keywords, and get the 7.6 reply. Roadmap M7 step 1 confirms Sendblue's keyword behavior on the plan once the account exists (N-03).
+**Decided (N-11, 2026-11-20; changed 2026-11-29).** Sendblue handles opt-out and opt-in. When the whole message is one of the carrier keywords in section 3.5 (stop, unsubscribe, cancel, opt out, revoke, end, quit, start), Aggrey sends nothing. The list matches the opt-out words in Sendblue's Security & Compliance docs, plus "start", which opts back in. The keyword does not get the first-message intro (7.6) and does not clear or set context.
+
+"help" is not a carrier keyword. Sendblue's docs don't list it, so Aggrey answers it with the 7.6 reply, like "what can you do" and "hi". Still to confirm with Sendblue support (roadmap M7 step 1): whether Sendblue texts its own reply to STOP and START, whether it answers HELP, and whether it still forwards these messages to Aggrey.
 
 ---
 
@@ -581,7 +584,7 @@ Expected readings for the test suite. The test copy is `backend/tests/conversati
 | 39 | lunch or dinner? | menu | ask | today | | | Two meals named |
 | 40 | asdfgh | unclear | | | | | |
 | 41 | hi | help | | | | | Greeting |
-| 42 | help | carrier_keyword | | | | | Sendblue replies; Aggrey sends nothing (N-11) |
+| 42 | help | help | | | | | Aggrey answers; Sendblue doesn't list HELP (N-11, changed 2026-11-29) |
 | 43 | STOP | carrier_keyword | | | | | Sendblue replies; Aggrey sends nothing (N-11) |
 | 44 | Do they have veggies? | food_lookup | | today | | veggie | "ie" form (9.1) |
 | 45 | any sausages for breakfast | food_lookup | breakfast | today | | sausage | Plain "s" rule (9.1) |
@@ -601,6 +604,8 @@ Expected readings for the test suite. The test copy is `backend/tests/conversati
 | 59 | What's on the menu tomorrow? *(Fri)* | menu | ask | tomorrow | | | Asks brunch or dinner (7.1, N-41) |
 | 60 | dinner *(after meal question)* | follow_up | dinner | saved | | | Section 7.5 |
 | 61 | Do they have onion rings today? *(Mon 15:30)* | food_lookup | | today | | onion ring | Found at lunch, which is over (7.4 step 6, N-44) |
+| 62 | opt-out | carrier_keyword | | | | | Sendblue's opt-out word; Aggrey sends nothing (N-11) |
+| 63 | START | carrier_keyword | | | | | Sendblue's opt-in word; Aggrey sends nothing (N-11) |
 
 ---
 
@@ -676,3 +681,5 @@ Section 9.4 decisions: "burger"/"hamburger" match the patties and Veggie Burger,
 **Amendment, November 29, 2026** (project owner, during M6 step 4b): the record of numbers seen before holds at most 10,000; when full, the least recently seen is forgotten (section 7.6). Reply wording for four cases the templates didn't cover is decided in `Aggrey_Reply_Templates.md` section 8.1: a named meal that hasn't started, today's hours, food found at a finished meal and a later one, and the holiday reason on every override-day reply. Section 8.2 there lists six more built from the templates for owner review.
 
 **Amendment, November 29, 2026** (project owner, during M6 step 4b): for now, replies from the holiday and break sample menus carry no "sample menu and may change" label; they start with the override reason instead. This replaces the sample-label rule from PRD section 3 and N-16 (sections 6.5, 6.6, 7.1, and 10 updated). To revisit when the real holiday menu arrives (N-26).
+
+**Amendment, November 29, 2026** (project owner, N-11, after reading Sendblue's docs): the carrier keywords now match Sendblue's opt-out list (stop, unsubscribe, cancel, opt out, revoke, end, quit) plus "start", which opts back in. "help" is no longer a carrier keyword, because Sendblue's docs don't list it; it gets Aggrey's help reply. Sections 3.5, 4, 5, 7.6, and 7.8 updated; corpus row 42 changed and rows 62–63 added.

@@ -327,10 +327,10 @@ phrases:
 
   - id: 42
     message: "help"
-    intent: carrier_keyword
+    intent: help
     meal: null
     date: null
-    note: Sendblue replies; Aggrey sends nothing (N-11)
+    note: Aggrey answers; Sendblue doesn't list HELP (N-11, changed 2026-11-29)
 
   - id: 43
     message: "STOP"
@@ -483,3 +483,17 @@ phrases:
     date: "2026-10-26"
     keyword: onion ring
     note: Found at lunch, which is over (7.4 step 6, N-44)
+
+  - id: 62
+    message: "opt-out"
+    intent: carrier_keyword
+    meal: null
+    date: null
+    note: Sendblue's opt-out word; Aggrey sends nothing (N-11)
+
+  - id: 63
+    message: "START"
+    intent: carrier_keyword
+    meal: null
+    date: null
+    note: Sendblue's opt-in word; Aggrey sends nothing (N-11)

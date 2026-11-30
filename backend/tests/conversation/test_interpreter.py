@@ -171,10 +171,15 @@ def test_everything_needs_a_meal_or_menu_word() -> None:
 
 def test_carrier_keywords_only_as_the_whole_message() -> None:
     assert read("STOP").intent is Intent.CARRIER_KEYWORD
+    assert read("Opt-out").intent is Intent.CARRIER_KEYWORD
+    assert read("start").intent is Intent.CARRIER_KEYWORD
     assert read("When does lunch end?").intent is Intent.HOURS
+    assert read("When does lunch start?").intent is Intent.HOURS
 
 
-@pytest.mark.parametrize("text", ["what can you do", "How does this work?", "hello", "yo"])
+@pytest.mark.parametrize(
+    "text", ["help", "HELP!", "what can you do", "How does this work?", "hello", "yo"]
+)
 def test_help_phrases(text: str) -> None:
     assert read(text) == Reading(Intent.HELP)
 

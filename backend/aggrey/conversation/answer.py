@@ -216,7 +216,7 @@ class UnclearAnswer:
 
 @dataclass(frozen=True, slots=True)
 class NoReplyAnswer:
-    """Carrier keywords: Sendblue replies, Aggrey sends nothing (7.8)."""
+    """Carrier keywords: Sendblue handles them, Aggrey sends nothing (7.8)."""
 
 
 type Answer = (
