@@ -17,7 +17,7 @@ The full wording in `roadmap.md` Section 1, the Intent and Logic Spec, the reply
 
 ## At a glance
 
-- **Decided:** about 71 decisions across 11 topics (below)
+- **Decided:** about 74 decisions across 11 topics (below)
 - **Please confirm:** 6 things Claude assumed that you never said yes to ([jump](#please-confirm))
 - **Still to decide:** 21 open questions ([jump](#still-to-decide))
 - **Docs out of date:** places that still say the old thing ([jump](#docs-that-are-out-of-date))
@@ -71,10 +71,22 @@ Topics:
 - **What:** Sendblue falls back to SMS when the student doesn't use iMessage. Public copy says "text," not "iMessage."
 - **Ref:** N-03 (partial; account details still open)
 
-### Sendblue handles STOP and HELP
+### Sendblue handles STOP and START; Aggrey answers HELP
 - **Decided:** Nov 20, 2026
 - **What:** For the exact words stop, unsubscribe, cancel, end, quit, and help, Aggrey sends nothing. Sendblue replies, so the student never gets two texts. Other help phrases ("what can you do", "hi") still get Aggrey's own help reply.
-- **Ref:** N-11; spec 3.5, 7.8
+- **Changed:** Nov 29, 2026. Sendblue's docs list the opt-out words as stop, unsubscribe, cancel, opt out, revoke, end, and quit, with "start" to opt back in. They don't list HELP. Aggrey now sends nothing to exactly those eight words, and "help" gets Aggrey's help reply so nobody gets silence. Sendblue support still needs to confirm whether they text a reply to STOP and START.
+- **Ref:** N-11; spec 3.5, 7.6, 7.8
+
+### Free Sendblue plan to build, AI Agent plan for the pilot
+- **Decided:** Nov 29, 2026
+- **What:** Build and test on a free Sendblue account (number +1 504-908-1262). Move to the AI Agent plan before the pilot.
+- **Why:** The free plan only delivers texts from contacts added by hand, so students couldn't just text the number. The AI Agent plan is built for people texting first: 1,000 new contacts per line per day, with unlimited replies within 24 hours.
+- **Ref:** N-03
+
+### Group chats are ignored; picture-only texts get help
+- **Decided:** Nov 29, 2026
+- **What:** If someone adds Aggrey to a group chat, Aggrey stays silent there. A text that's only a picture gets the usual help reply.
+- **Ref:** roadmap M7 step 2
 
 ### First text from a new number gets an intro
 - **Decided:** Nov 14, 2026
@@ -95,6 +107,12 @@ Topics:
 - **Decided:** Nov 15, 2026
 - **What:** The 6th text in 60 seconds gets one reply: "You're sending messages too fast. Give me a minute, then try again." After that, Aggrey stays quiet until the number is back under 5.
 - **Ref:** N-21; reply templates C9
+
+### Usage counts use scrambled phone numbers
+- **Decided:** Nov 29, 2026
+- **What:** Aggrey logs the kind of question and a salted hash of the phone number, never the message text or the real number. The salt (`USAGE_HASH_SALT`) stays the same for the whole pilot, or returning students would count as new.
+- **Why:** The PRD wants counts of questions, unique testers, and top intents.
+- **Ref:** N-37; roadmap M7 step 4
 
 ### Aggrey remembers a pending question for 10 minutes
 - **Decided:** Nov 15, 2026
@@ -416,7 +434,7 @@ Topics:
 Claude suggested or assumed these, and you never said yes outright. Change any that are wrong, or reply "all fine."
 
 - [ ] **Rate limit details (N-21):** the 60 seconds is a rolling window, only one warning is sent, and ignored texts still count (so a looping bot stays blocked).
-- [ ] **Intent rename (N-11):** the internal name `opt_out` became `carrier_keyword`, since it now covers HELP too.
+- [ ] **Intent rename (N-11):** the internal name `opt_out` became `carrier_keyword`, since it covers START (opting back in) as well as opting out.
 - [ ] **Not-found wording (N-18):** "No wings on the menu I have." rather than "I don't see wings on the menu."
 - [ ] **Station names (N-18):** station names come straight from the data ("Grill / sandwich"), with no nicer display name like "the grill."
 - [ ] **10-minute edge (N-20):** an answer at exactly 10 minutes still counts; one second later, it's read as a new message.
@@ -428,7 +446,8 @@ Claude suggested or assumed these, and you never said yes outright. Change any t
 
 **Accounts**
 - **N-02:** Supabase project region and who owns the account.
-- **N-03:** Sendblue account, phone number, keys, and plan limits.
+- **N-03:** Upgrade Sendblue to the AI Agent plan before the pilot (the free account, number, and keys are done).
+- **N-11 follow-up:** Ask Sendblue support whether they text a reply to STOP and START, and whether they answer HELP.
 - **N-04:** Render account and plan.
 - **N-05:** Vercel account.
 - **N-06:** Custom domain, or the default Vercel URL?
@@ -452,7 +471,6 @@ Claude suggested or assumed these, and you never said yes outright. Change any t
 - **N-24:** Pay for an always-on Render instance?
 - **N-35:** Does the database developer have Docker?
 - **N-36:** One environment, or staging plus production?
-- **N-37:** Count usage with hashed phone numbers and no message text?
 - **N-38:** Pilot testers, how many, start date, and length.
 
 ---

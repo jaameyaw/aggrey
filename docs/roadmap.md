@@ -2,7 +2,7 @@
 
 **Status:** M0 (repository foundation) done on 2026-10-24, except the GitHub settings in step 8 (step 1 done later the same day; see N-31). M1 (database schema on Supabase) done on 2026-10-25. M2 (data import from the workbook) done on 2026-10-27. M3 (backend skeleton) done on 2026-10-24. M4 (date and schedule rules) done on 2026-10-27. M5 (dining data services) done on 2026-10-30. M6 (conversation layer) done on 2026-11-29 (PRs #33, #35–#38). No deployments exist yet. `db/schema.sql` and `db/seed.sql` were added on 2026-10-24.
 **Created:** October 24, 2026
-**Last updated:** November 29, 2026 (M6 done; replies B1–B6 approved; N-18 answered: reply templates approved in `Aggrey_Reply_Templates.md`). Earlier, November 20, 2026 (N-11 answered: Sendblue handles STOP and HELP, Aggrey stays silent on them). Earlier, November 15, 2026 (N-20 answered: a pending question lasts 10 minutes; N-21 answered: 5 messages per minute per sender). Earlier, November 14, 2026 (N-22 answered: first message from a new number). Earlier, October 30, 2026 (M5 done; N-41 answered: menu question with no meal; N-42 answered: no station question for lunch or brunch; N-43 answered: override hours treated as confirmed; N-44 answered: food lookup for a finished meal). Earlier, October 27, 2026 (M4 done; N-13 follow-up on weekday words and conflicting dates). Earlier the same day, M1 and M2 marked done. Earlier, October 24, 2026 (answers to N-03, N-12, N-13, N-14, N-15, N-16, N-17, N-19; holiday dinner sample added as dataset `mvp_v1_3`; new module MS and its draft spec; new questions N-40 to N-44; Intent and Logic Spec approved, N-40)
+**Last updated:** November 29, 2026 (N-11 changed after reading Sendblue's docs: carrier keywords match Sendblue's opt-out list plus START, and "help" gets Aggrey's help reply; N-03 mostly answered: free Sendblue account, number, and keys; N-37 answered: yes; M7 ignores group chats and answers picture-only texts with help). Earlier the same day (M6 done; replies B1–B6 approved; N-18 answered: reply templates approved in `Aggrey_Reply_Templates.md`). Earlier, November 20, 2026 (N-11 answered: Sendblue handles STOP and HELP, Aggrey stays silent on them). Earlier, November 15, 2026 (N-20 answered: a pending question lasts 10 minutes; N-21 answered: 5 messages per minute per sender). Earlier, November 14, 2026 (N-22 answered: first message from a new number). Earlier, October 30, 2026 (M5 done; N-41 answered: menu question with no meal; N-42 answered: no station question for lunch or brunch; N-43 answered: override hours treated as confirmed; N-44 answered: food lookup for a finished meal). Earlier, October 27, 2026 (M4 done; N-13 follow-up on weekday words and conflicting dates). Earlier the same day, M1 and M2 marked done. Earlier, October 24, 2026 (answers to N-03, N-12, N-13, N-14, N-15, N-16, N-17, N-19; holiday dinner sample added as dataset `mvp_v1_3`; new module MS and its draft spec; new questions N-40 to N-44; Intent and Logic Spec approved, N-40)
 **Applies to:** the MVP defined in `Aggrey_MVP_PRD.md`, `Aggrey_Technical_Architecture.md`, and `Aggrey_MVP_Database_Schema.md`.
 
 This roadmap breaks the MVP into modules. Each module lists its goal, dependencies, the inputs required from the project owner, step-by-step work, deliverables, and a definition of done. It adds no product features beyond the PRD.
@@ -35,7 +35,7 @@ Where an option is labeled "suggested," it is a proposal for you to accept or re
 | --- | --- | --- |
 | N-01 | Confirm GitHub repository `jaameyaw/aggrey` is the official repo and whether it should be public or private. **Answer (2026-10-24):** official repo, private. | M0 |
 | N-02 | Supabase: create (or grant access to) the Aggrey project. Provide the project region and who owns the account. Credentials go into a secrets manager or `.env` locally, **never** into chat or Git. | M1, M2 |
-| N-03 | Sendblue: account, plan name, assigned Aggrey phone number, API key ID and secret, and webhook signing secret. Confirm any plan limits (messages per day, contacts, iMessage vs SMS fallback). **Answer (2026-10-24), partial:** Sendblue falls back to SMS when the recipient does not use iMessage, so students without iPhones are supported. Public copy says "text," not "iMessage." Account, number, keys, and plan limits are still needed. | M7, M8, M10 |
+| N-03 | Sendblue: account, plan name, assigned Aggrey phone number, API key ID and secret, and webhook signing secret. Confirm any plan limits (messages per day, contacts, iMessage vs SMS fallback). **Answer (2026-10-24), partial:** Sendblue falls back to SMS when the recipient does not use iMessage, so students without iPhones are supported. Public copy says "text," not "iMessage." Account, number, keys, and plan limits are still needed. **Answer (2026-11-29), mostly complete:** a free Sendblue account is set up with number +1 504-908-1262; the API key, API secret, and number are in `backend/.env`, and the keys were checked against `GET /api/lines`. The webhook secret is generated locally (Sendblue doesn't issue one) and entered in the Sendblue dashboard during the M7 tunnel test. The free plan only delivers texts from contacts added by hand, so it is for building and testing; the pilot moves to the AI Agent plan (inbound-first: 1,000 new contacts per line per day, unlimited replies within 24 hours). Plan limits and message length (18,996 characters) come from Sendblue's docs. Still open: the AI Agent plan upgrade before the pilot. | M7, M8, M10 |
 | N-04 | Render: account and plan for the FastAPI service. Confirm whether a paid always-on instance is acceptable (see N-24). | M9 |
 | N-05 | Vercel: account for the landing page. | M8, M9 |
 | N-06 | Domain: will the landing page use a custom domain (provide it and DNS access), or the default Vercel URL? | M8, M9 |
@@ -48,7 +48,7 @@ Where an option is labeled "suggested," it is a proposal for you to accept or re
 | N-08 | Written permission from Livingstone College and/or the dining services provider to use the menu, hours, and the college's name in Aggrey. | M8, M11 |
 | N-09 | Can the landing page use the Livingstone College name, logo, or colors? If not, what wording is allowed? | M8 |
 | N-10 | Privacy notice and terms text for the landing page (who writes it, and whether school approval is needed). Aggrey receives student phone numbers. | M8, M11 |
-| N-11 | Opt-out handling: confirm what Sendblue does with "STOP"/"HELP" messages on your plan, and what Aggrey should reply. Check whether any messaging-registration rules apply to your number type. **Answer (2026-11-20):** Sendblue handles STOP and HELP. Aggrey sends nothing to the exact keywords (stop, unsubscribe, cancel, end, quit, help), so the student gets only Sendblue's reply and never two texts. Other help phrases ("what can you do", "hi") still get Aggrey's help reply (spec 7.6). M7 step 1 confirms Sendblue's keyword behavior on the plan once the account exists (N-03). Spec 3.5, 4, 7.8, and 12 updated. | M6, M7 |
+| N-11 | Opt-out handling: confirm what Sendblue does with "STOP"/"HELP" messages on your plan, and what Aggrey should reply. Check whether any messaging-registration rules apply to your number type. **Answer (2026-11-20):** Sendblue handles STOP and HELP. Aggrey sends nothing to the exact keywords (stop, unsubscribe, cancel, end, quit, help), so the student gets only Sendblue's reply and never two texts. Other help phrases ("what can you do", "hi") still get Aggrey's help reply (spec 7.6). M7 step 1 confirms Sendblue's keyword behavior on the plan once the account exists (N-03). Spec 3.5, 4, 7.8, and 12 updated. **Changed (2026-11-29):** Sendblue's Security & Compliance docs list the opt-out words as stop, unsubscribe, cancel, opt out, revoke, end, and quit, with "start" to opt back in, and don't list HELP. Aggrey now sends nothing to exactly those eight words. "help" is no longer a carrier keyword: it gets Aggrey's help reply (spec 7.6), so a student never gets silence. Still to confirm with Sendblue support in M7 step 1: whether Sendblue texts its own reply to STOP and START, whether it answers HELP, and whether it still forwards these messages. Spec 3.5, 4, 5, 7.6, 7.8, and 12 updated. | M6, M7 |
 
 ### 1C. Product behavior decisions
 
@@ -94,7 +94,7 @@ Where an option is labeled "suggested," it is a proposal for you to accept or re
 | N-34 | **Tooling versions.** Suggested: Python 3.12 with `uv` for dependencies; Node.js current LTS with `pnpm` (or `npm`). Approve or specify. **Answer (2026-10-24):** Python 3.13 with `uv`; Node.js 24 with `pnpm`. | M0 |
 | N-35 | **Local database for tests.** Is Docker available on your development machine? If yes, integration tests can run against a local Postgres or the Supabase CLI. If not, tests run against a separate Supabase test project (needs N-02 access). **Note (2026-10-24):** Docker is installed on the project owner's machine. Still confirm for the database developer's machine. | M1, M10 |
 | N-36 | **Environments.** One Supabase project (production only), or two (staging plus production)? Same question for Render and Sendblue numbers. | M9 |
-| N-37 | **Usage metrics without storing messages.** The PRD wants counts of questions, unique testers, and top intents. Approve logging intent plus a salted hash of the phone number (no message text, no raw numbers). | M7, M11 |
+| N-37 | **Usage metrics without storing messages.** The PRD wants counts of questions, unique testers, and top intents. Approve logging intent plus a salted hash of the phone number (no message text, no raw numbers). **Answer (2026-11-29):** approved. The salt is `USAGE_HASH_SALT`, generated locally and kept in `backend/.env` (and later Render). It must not change during the pilot, or returning students count as new. | M7, M11 |
 | N-38 | **Pilot plan.** Who are the testers, how many, what start date, and how long does the pilot run? | M10, M11 |
 | N-39 | **Code review.** Who reviews and approves pull requests? If solo, is AI-assisted review plus CI acceptable as the merge gate? **Answer (2026-10-24):** two developers. The project owner leads; a second developer owns the database and Supabase work (M1, M2) on the `database/supabase` branch. Every pull request needs passing CI and one approval from the other developer. | M0 |
 
@@ -466,7 +466,7 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
    - Date phrase (N-13).
    - Station name and approved aliases (for example "grill," "burgers").
    - Food keyword for food lookups.
-   - Carrier keywords STOP and HELP (N-11): recognized so Aggrey sends nothing; Sendblue replies.
+   - Carrier keywords STOP, START, and the rest of Sendblue's opt-out list (N-11): recognized so Aggrey sends nothing; Sendblue handles them. "help" gets Aggrey's help reply.
 3. **Station replies** (PRD FR-12, N-42):
    - A generic weekday lunch or weekend brunch question shows every station, grouped by station, after one line that says how many stations there are. Station names come from the data. No station question.
    - A direct station question ("What's at the pizza station?", or "Pizza" on its own) returns only that station.
@@ -490,11 +490,11 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
 
 **Goal:** receive student messages from Sendblue securely and send replies, without leaking Sendblue details into business logic.
 **Depends on:** M6.
-**Needs from you:** N-03, N-37. N-11, N-19, and N-21 are answered.
+**Needs from you:** the AI Agent plan upgrade before the pilot (N-03), and an answer from Sendblue support on STOP, START, and HELP (N-11). N-03's account, number, and keys, N-11, N-19, N-21, and N-37 are answered.
 
 **Steps**
 
-1. **Verify everything against current Sendblue documentation before coding**, and record the findings in `docs/adr/`:
+1. **Verify everything against current Sendblue documentation before coding**, and record the findings in `docs/adr/`. **Partly done (2026-11-29), recorded in `docs/adr/0002-sendblue-provider-behavior.md`:** the docs confirm the `sb-signing-secret` header, the inbound fields (`number`, `content`, `message_handle`, `is_outbound`, `group_id`, `media_url`), the send endpoint and its `sb-api-key-id` / `sb-api-secret-key` headers, a 45-second webhook timeout with up to 3 retries on a 5xx response, and an 18,996-character message limit with no separate SMS limit stated. Some iMessage senders appear as an email address, not a phone number; reply to whatever `number` holds. Still to check: the opt-out behavior (N-11) and the SMS length in the tunnel test.
    - Webhook signing header name and verification method (the architecture doc names `sb-signing-secret`; confirm it).
    - Inbound payload fields: sender number, message text, message ID, and how outbound and status events are distinguished.
    - Send-message API endpoint, authentication headers, response format, rate limits, and maximum message length.
@@ -504,11 +504,12 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
    - Reject requests without a valid secret, using constant-time comparison.
    - Enforce a maximum body size and validate the payload with a pydantic model.
    - Ignore events that are not student-initiated inbound messages (including Aggrey's own outbound echoes).
+   - Ignore group chats (a non-empty `group_id`). A text with a picture and no words gets the help reply (owner, 2026-11-29).
    - Deduplicate by provider message ID using a bounded in-memory store with a TTL. Document that this is not durable (architecture section 7).
    - Apply the per-sender rate limit (N-21): 5 messages in any 60 seconds, one "slow down" reply on the 6th, then no reply until the sender is back under the limit.
    - Return a fast success response to Sendblue. Do the processing and reply in a way that stays within Sendblue's webhook timeout (confirmed in step 1).
 3. Implement the Sendblue client: send reply, bounded timeout, no automatic retry on ambiguous failures, structured error logging.
-4. Log only request ID, intent, duration, outcome, and (if N-37 is approved) a salted hash of the sender.
+4. Log only request ID, intent, duration, outcome, and a salted hash of the sender (N-37, salt `USAGE_HASH_SALT`).
 5. Save sanitized sample payloads from the docs as test fixtures. Write contract tests for valid, invalid-signature, malformed, duplicate, outbound-echo, and oversized requests.
 6. Write a test that the business logic modules never import the Sendblue adapter.
 
@@ -634,7 +635,7 @@ Expected results come from dataset `mvp_v1_3`. Dates are real 2026–2027 dates,
 | 26 | Any | Database unavailable | Honest "can't get dining info right now"; no invented answer. |
 | 27 | Any | Duplicate Sendblue delivery | Exactly one reply sent. |
 | 28 | Any | Webhook with bad secret | Rejected; no reply sent; logged. |
-| 29 | Any | STOP or HELP (N-11) | Aggrey sends nothing; Sendblue handles the keyword. |
+| 29 | Any | STOP, START, or another Sendblue opt-out keyword (N-11) | Aggrey sends nothing; Sendblue handles the keyword. "help" is not one of them and gets the help reply. |
 | 30 | 2026-10-26 (Mon) 15:30 | What's for lunch? | Lunch is over; dinner is served 5:00 to 8:00 PM (N-14). Lunch menu not shown. |
 | 31 | 2026-10-26 (Mon) 14:30 | What's for lunch? | Lunch is over; Lite Lunch is being served until 3:00 PM, and most lunch food is usually finished by then (N-14). |
 | 35 | 2026-10-26 (Mon) 20:30 | What's for dinner? | Dinner is over for today. No menu, and no pointer to tomorrow (N-14). |
