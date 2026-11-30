@@ -1,8 +1,8 @@
 # Aggrey MVP Roadmap and Next Steps
 
-**Status:** M0 (repository foundation) done on 2026-10-24, except the GitHub settings in step 8 (step 1 done later the same day; see N-31). M1 (database schema on Supabase) done on 2026-10-25. M2 (data import from the workbook) done on 2026-10-27. M3 (backend skeleton) done on 2026-10-24. M4 (date and schedule rules) done on 2026-10-27. M5 (dining data services) done on 2026-10-30. No conversation logic or deployments exist yet. `db/schema.sql` and `db/seed.sql` were added on 2026-10-24.
+**Status:** M0 (repository foundation) done on 2026-10-24, except the GitHub settings in step 8 (step 1 done later the same day; see N-31). M1 (database schema on Supabase) done on 2026-10-25. M2 (data import from the workbook) done on 2026-10-27. M3 (backend skeleton) done on 2026-10-24. M4 (date and schedule rules) done on 2026-10-27. M5 (dining data services) done on 2026-10-30. M6 (conversation layer) done on 2026-11-29 (PRs #33, #35–#38). No deployments exist yet. `db/schema.sql` and `db/seed.sql` were added on 2026-10-24.
 **Created:** October 24, 2026
-**Last updated:** November 29, 2026 (N-18 answered: reply templates approved in `Aggrey_Reply_Templates.md`). Earlier, November 20, 2026 (N-11 answered: Sendblue handles STOP and HELP, Aggrey stays silent on them). Earlier, November 15, 2026 (N-20 answered: a pending question lasts 10 minutes; N-21 answered: 5 messages per minute per sender). Earlier, November 14, 2026 (N-22 answered: first message from a new number). Earlier, October 30, 2026 (M5 done; N-41 answered: menu question with no meal; N-42 answered: no station question for lunch or brunch; N-43 answered: override hours treated as confirmed; N-44 answered: food lookup for a finished meal). Earlier, October 27, 2026 (M4 done; N-13 follow-up on weekday words and conflicting dates). Earlier the same day, M1 and M2 marked done. Earlier, October 24, 2026 (answers to N-03, N-12, N-13, N-14, N-15, N-16, N-17, N-19; holiday dinner sample added as dataset `mvp_v1_3`; new module MS and its draft spec; new questions N-40 to N-44; Intent and Logic Spec approved, N-40)
+**Last updated:** November 29, 2026 (M6 done; replies B1–B6 approved; N-18 answered: reply templates approved in `Aggrey_Reply_Templates.md`). Earlier, November 20, 2026 (N-11 answered: Sendblue handles STOP and HELP, Aggrey stays silent on them). Earlier, November 15, 2026 (N-20 answered: a pending question lasts 10 minutes; N-21 answered: 5 messages per minute per sender). Earlier, November 14, 2026 (N-22 answered: first message from a new number). Earlier, October 30, 2026 (M5 done; N-41 answered: menu question with no meal; N-42 answered: no station question for lunch or brunch; N-43 answered: override hours treated as confirmed; N-44 answered: food lookup for a finished meal). Earlier, October 27, 2026 (M4 done; N-13 follow-up on weekday words and conflicting dates). Earlier the same day, M1 and M2 marked done. Earlier, October 24, 2026 (answers to N-03, N-12, N-13, N-14, N-15, N-16, N-17, N-19; holiday dinner sample added as dataset `mvp_v1_3`; new module MS and its draft spec; new questions N-40 to N-44; Intent and Logic Spec approved, N-40)
 **Applies to:** the MVP defined in `Aggrey_MVP_PRD.md`, `Aggrey_Technical_Architecture.md`, and `Aggrey_MVP_Database_Schema.md`.
 
 This roadmap breaks the MVP into modules. Each module lists its goal, dependencies, the inputs required from the project owner, step-by-step work, deliverables, and a definition of done. It adds no product features beyond the PRD.
@@ -25,7 +25,7 @@ This roadmap breaks the MVP into modules. Each module lists its goal, dependenci
 
 ## 1. Inputs needed from the project owner
 
-Every item below is a blocker for at least one module. Each has an ID so code, pull requests, and docs can reference it (for example, "blocked on N-07"). Answer inline by adding **Answer (date):** with the decision.
+Every item below is a blocker for at least one module. Each has an ID so code, pull requests, and docs can reference it (for example, "blocked on N-07"). Answer inline by adding **Answer (date):** with the decision. `docs/decisions.md` keeps a short log of every answered item.
 
 Where an option is labeled "suggested," it is a proposal for you to accept or reject. It is not a decision until you confirm it.
 
@@ -174,7 +174,7 @@ Resolve these before or during M0. Do not silently work around them.
 
 - `README.md` covers setup, run, test, and deploy steps for a new developer.
 - Record significant decisions as short Architecture Decision Records in `docs/adr/` (for example `0001-database-access-method.md` after N-33).
-- Update this roadmap when a module finishes or a Section 1 item is answered.
+- Update this roadmap when a module finishes or a Section 1 item is answered. When a Section 1 item is answered, also add or update its row in `docs/decisions.md` in the same pull request.
 
 ### 3.8 Definition of done (every module)
 
@@ -451,6 +451,8 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
 
 ### M6. Conversation layer
 
+**Status:** done 2026-11-29 (PRs #33, #35, #36, #37, #38). The phrase corpus passes 100%, the Section 6 conversation rows pass end to end with the fake repository, and the owner approved the reply templates (N-18) and the added replies A1–A6 and B1–B6 (`Aggrey_Reply_Templates.md` section 8). Five small issues from the PR #38 review are left for a follow-up PR (`docs/decisions.md`, "Known issues").
+
 **Goal:** understand a student's message, keep short follow-up context, and produce a short, accurate reply string.
 **Depends on:** M5.
 **Needs from you:** nothing. N-40 (approved spec from MS) and N-18 (reply templates, `Aggrey_Reply_Templates.md`) are approved. N-11, N-12, N-13, N-14, N-16, N-17, N-19, N-20, and N-22 are answered, with follow-ups tracked in the spec.
@@ -471,7 +473,7 @@ A `db/seed.sql` already exists (added 2026-10-24). It says it was generated from
 4. **Context store:** keyed by sender, holding the pending date and awaiting-meal flag (N-41; there is no station question since N-42). Expires after 10 minutes (N-20). In memory and bounded in size for the single-instance pilot (architecture section 7). Put it behind an interface so a durable store can replace it later.
 5. **Response formatter:** turn M5 results into the approved templates in `Aggrey_Reply_Templates.md` (N-18). Rules:
    - Name the day only when it isn't today, using the student's word ("tomorrow," "Friday"); a reply about today names no day (N-18, 2026-11-24).
-   - Label sample menus in plain words. Override hours carry no provisional label (N-43).
+   - Start every override-day reply with the schedule reason. Sample menus and override hours carry no label (N-43; sample label dropped 2026-11-29).
    - Use 12-hour times with minutes ("5:00 to 8:00 PM", N-18).
    - Give a serving time only when it matters to the question (N-18).
    - If the asked-about meal is already over today, say so and give the next meal and its serving time (N-14). Do not show the finished meal's menu.
@@ -613,8 +615,8 @@ Expected results come from dataset `mvp_v1_3`. Dates are real 2026–2027 dates,
 | 7 | 2026-10-31 (Sat) | What's for lunch? | Lunch is not served on weekends; brunch and dinner are; shows Saturday brunch. |
 | 8 | 2026-10-31 (Sat) | What's for breakfast? | Breakfast is not served; brunch and dinner are the meals today. |
 | 9 | 2026-11-01 (Sun) | What time is brunch? | 10:30 AM to 1:30 PM. |
-| 10 | 2026-11-25 (Wed, Thanksgiving break) | What's for lunch? | No regular lunch; break schedule; brunch 10–11 AM, dinner 4–6 PM; holiday sample brunch menu labeled as such. |
-| 11 | 2026-11-25 (Wed) | What's for dinner? | Break hours 4–6 PM and the holiday sample dinner (Beef Stroganoff, Butter Egg Noodle, Steamed Broccoli, Oregano Roasted Carrots), labeled as a sample menu. Never the Wednesday weekly dinner (N-16). |
+| 10 | 2026-11-25 (Wed, Thanksgiving break) | What's for lunch? | No regular lunch; break schedule; brunch 10–11 AM, dinner 4–6 PM; the holiday sample brunch menu, after the schedule reason and with no sample label (2026-11-29). |
+| 11 | 2026-11-25 (Wed) | What's for dinner? | Break hours 4–6 PM and the holiday sample dinner (Beef Stroganoff, Butter Egg Noodle, Steamed Broccoli, Oregano Roasted Carrots), after the schedule reason and with no sample label (2026-11-29). Never the Wednesday weekly dinner (N-16). |
 | 12 | 2026-12-01 (Tue, virtual classes) | What time is dinner? | 4–6 PM, given as the hours with no "not yet confirmed" label (N-43). |
 | 13 | 2027-01-18 (Mon, MLK Day) | What time is brunch? | Holiday hours: 10:30 AM to 1:30 PM. |
 | 14 | 2026-09-07 (Mon, Labor Day) | What's for breakfast? | Breakfast not served; holiday brunch and dinner. |
@@ -638,7 +640,7 @@ Expected results come from dataset `mvp_v1_3`. Dates are real 2026–2027 dates,
 | 35 | 2026-10-26 (Mon) 20:30 | What's for dinner? | Dinner is over for today. No menu, and no pointer to tomorrow (N-14). |
 | 32 | 2026-10-26 (Mon) 22:00 ET (2026-10-27 02:00 UTC) | What's for lunch tomorrow? | Tuesday lunch, every station grouped, after the station intro line (N-42). "Today" and "tomorrow" come from `America/New_York`, not UTC (N-12). |
 | 33 | 2026-10-26 (Mon) 08:00 | What's for dinner? | No date given, so Monday dinner (today in `America/New_York`, N-12). |
-| 34 | 2026-11-25 (Wed, Thanksgiving break) | What's for brunch? | Holiday sample brunch (`menu_scope = 'holiday_sample'`), labeled provisional. Never Saturday's `weekly` rows (Section 2, item 7). |
+| 34 | 2026-11-25 (Wed, Thanksgiving break) | What's for brunch? | Holiday sample brunch (`menu_scope = 'holiday_sample'`), after the schedule reason and with no sample or provisional label (2026-11-29). Never Saturday's `weekly` rows (Section 2, item 7). |
 | 36 | 2026-10-26 (Mon) 08:00 | What's on the menu today? | Monday breakfast, all **9** items, no serving time (N-41; times only when they matter, N-18). |
 | 37 | 2026-10-26 (Mon) 14:30 | What's on the menu today? | Lite Lunch is being served until 3:00 PM and most lunch food is usually finished; then Monday dinner, 5:00 to 8:00 PM (N-41). |
 | 38 | 2026-10-26 (Mon) 20:30 | What's on the menu today? | The cafeteria is closed for the rest of today. No menu, nothing about tomorrow (N-41). |

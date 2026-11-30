@@ -72,6 +72,8 @@ OPEN_NOW_TRIGGERS = _phrases(
 )
 # With a meal word, these make an open_now trigger an hours question (section 5, rule 6).
 WHEN_WORDS = _phrases("what time", "when")
+# With an open_now trigger, the reply drops its "yes" (owner, 2026-11-29).
+HOW_LONG_WORDS = _phrases("how long")
 HOURS_TRIGGERS = _phrases(
     "what time",
     "when",

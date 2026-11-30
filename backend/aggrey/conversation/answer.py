@@ -58,6 +58,8 @@ class MealMenuAnswer:
     menu: MealMenu
     # Today, and the meal is being served right now (template lead-in S10).
     serving_now: bool
+    # The student named a station, or the 7.4 step 7 fallback chose one (template M3).
+    station_named: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,6 +183,8 @@ class FoodFoundAnswer:
     search: FoodSearch
     # Meals with a match that are already over today (N-44).
     over_meals: tuple[MealType, ...]
+    # Meals with a match being served right now (template lead-in S10).
+    serving_meals: tuple[MealType, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -320,7 +324,9 @@ class _Context:
         result = await get_meal_menu(self.repository, self.schedule, meal, station)
         match result:
             case MealMenu():
-                return MealMenuAnswer(self.day, result, self._serving(meal))
+                return MealMenuAnswer(
+                    self.day, result, self._serving(meal), station_named=station is not None
+                )
             case StationNotFound():
                 return StationNotFoundAnswer(self.day, meal, result.station, result.available)
             case MenuUnavailable(reason=UnavailableReason.LITE_LUNCH):
@@ -411,7 +417,8 @@ class _Context:
         if search.matches:
             matched = tuple(dict.fromkeys(m.meal for m in search.matches))
             over = tuple(m for m in matched if self._over(m)) if self.day.is_today else ()
-            return FoodFoundAnswer(self.day, search, over)
+            serving = tuple(m for m in matched if self._serving(m))
+            return FoodFoundAnswer(self.day, search, over, serving)
         # Step 7: a keyword that is exactly a station alias gives that station's menu.
         station = vocabulary.STATION_WORDS.get(tuple(words(keyword)))
         if station is not None:

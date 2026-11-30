@@ -98,7 +98,9 @@ def interpret(
     # Rules 6 to 9.
     asks_when = _has_any(words, v.WHEN_WORDS)
     if _has_any(words, v.OPEN_NOW_TRIGGERS) and not (meals and asks_when):
-        return Reading(Intent.OPEN_NOW, meals, day, asks_when=asks_when)
+        # "How long is lunch open?" stays open_now but answers without yes or no.
+        how_long = _has_any(words, v.HOW_LONG_WORDS)
+        return Reading(Intent.OPEN_NOW, meals, day, asks_when=asks_when or how_long)
     if _has_any(words, v.HOURS_TRIGGERS):
         return Reading(Intent.HOURS, meals, day, asks_when=asks_when)
     if _is_food_question(words):
